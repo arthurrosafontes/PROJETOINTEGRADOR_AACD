@@ -1,0 +1,2215 @@
+diff --git a/.github/workflows/testes.yml b/.github/workflows/testes.yml
+index 630b87a..da401ab 100644
+--- a/.github/workflows/testes.yml
++++ b/.github/workflows/testes.yml
+@@ -31,9 +31,14 @@ jobs:
+       - name: Rodar testes com cobertura
+         run: npm run test:coverage
+ 
++      - name: Rodar cenários BDD (Cucumber)
++        run: npm run test:bdd
++
+       - name: Guardar relatório de cobertura
+         if: matrix.node-version == 22
+         uses: actions/upload-artifact@v4
+         with:
+-          name: cobertura
+-          path: coverage/
++          name: relatorios-de-teste
++          path: |
++            coverage/
++            relatorio-bdd/
+diff --git a/.gitignore b/.gitignore
+index 1342ca5..c39c97d 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,3 +2,5 @@ node_modules
+ .env
+ certs/
+ uploads/
++coverage/
++relatorio-bdd/
+diff --git a/cucumber.js b/cucumber.js
+new file mode 100644
+index 0000000..35add28
+--- /dev/null
++++ b/cucumber.js
+@@ -0,0 +1,9 @@
++// Configuração dos cenários BDD (npm run test:bdd).
++module.exports = {
++  default: {
++    paths: ['tests/bdd/features/**/*.feature'],
++    require: ['tests/bdd/steps/**/*.js'],
++    format: ['progress', 'summary', 'html:relatorio-bdd/index.html'],
++    formatOptions: { snippetInterface: 'synchronous' }
++  }
++};
+diff --git a/frontend/js/api/pedidos.js b/frontend/js/api/pedidos.js
+index 6c4a0d8..6ec65ff 100644
+--- a/frontend/js/api/pedidos.js
++++ b/frontend/js/api/pedidos.js
+@@ -63,7 +63,7 @@
+ 
+       const link = document.createElement("a");
+       link.href = url;
+-      link.download = `pedido-${id}-arquivo-3d.3mf`;
++      link.download = AACD.util.nomeArquivoModelo(id, arquivo.type);
+ 
+       document.body.appendChild(link);
+       link.click();
+diff --git a/frontend/js/utilitarios.js b/frontend/js/utilitarios.js
+index 457060b..bcfa207 100644
+--- a/frontend/js/utilitarios.js
++++ b/frontend/js/utilitarios.js
+@@ -175,9 +175,19 @@ function formatarDataHora(utc) {
+ 
+   const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim());
+ 
++  // US13 — nome do arquivo baixado com a extensão do modelo.
++  // O servidor envia o Content-Type pela extensão salva (model/stl, model/obj ou model/3mf).
++  const EXTENSOES_MODELO = ["stl", "obj", "3mf"];
++
++  function nomeArquivoModelo(idPedido, tipo) {
++    const subtipo = String(tipo || "").split(";")[0].trim().toLowerCase().replace(/^model\//, "");
++    const extensao = EXTENSOES_MODELO.includes(subtipo) ? subtipo : "3mf";
++    return `pedido-${idPedido}-arquivo-3d.${extensao}`;
++  }
++
+ return {
+   $, escapar, formatarData, formatarDataHora, hojeISO, digitos,
+   mostrarToast, confirmar, alternarDetalhes, listaDescricao, tabelaEtapa, classeStatus,
+-  armazenamento, sessao, sairDaConta, mascaras, emailValido
++  armazenamento, sessao, sairDaConta, mascaras, emailValido, nomeArquivoModelo
+ };
+ })();
+diff --git a/package-lock.json b/package-lock.json
+index 31fa7ff..9cb2174 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -20,6 +20,8 @@
+         "mysql2": "^3.24.6"
+       },
+       "devDependencies": {
++        "@cucumber/cucumber": "^11.3.0",
++        "@cucumber/pretty-formatter": "^1.0.1",
+         "jest": "^29.7.0",
+         "jest-environment-jsdom": "^29.7.0"
+       }
+@@ -55,7 +57,6 @@
+       "integrity": "sha512-j1nvOQCZYSgp7HLmisnCXFTpVvFODiijQ9QHkORfGKWH6YDtskTEeCJS7eV545GZ9UBzrq0e2xsOd5QQ5PjIqw==",
+       "dev": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "@babel/code-frame": "^7.29.7",
+         "@babel/generator": "^7.29.13",
+@@ -541,6 +542,538 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@colors/colors": {
++      "version": "1.5.0",
++      "resolved": "https://registry.npmjs.org/@colors/colors/-/colors-1.5.0.tgz",
++      "integrity": "sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "engines": {
++        "node": ">=0.1.90"
++      }
++    },
++    "node_modules/@cucumber/ci-environment": {
++      "version": "10.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/ci-environment/-/ci-environment-10.0.1.tgz",
++      "integrity": "sha512-/+ooDMPtKSmvcPMDYnMZt4LuoipfFfHaYspStI4shqw8FyKcfQAmekz6G+QKWjQQrvM+7Hkljwx58MEwPCwwzg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@cucumber/cucumber": {
++      "version": "11.3.0",
++      "resolved": "https://registry.npmjs.org/@cucumber/cucumber/-/cucumber-11.3.0.tgz",
++      "integrity": "sha512-1YGsoAzRfDyVOnRMTSZP/EcFsOBElOKa2r+5nin0DJAeK+Mp0mzjcmSllMgApGtck7Ji87wwy3kFONfHUHMn4g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@cucumber/ci-environment": "10.0.1",
++        "@cucumber/cucumber-expressions": "18.0.1",
++        "@cucumber/gherkin": "30.0.4",
++        "@cucumber/gherkin-streams": "5.0.1",
++        "@cucumber/gherkin-utils": "9.2.0",
++        "@cucumber/html-formatter": "21.10.1",
++        "@cucumber/junit-xml-formatter": "0.7.1",
++        "@cucumber/message-streams": "4.0.1",
++        "@cucumber/messages": "27.2.0",
++        "@cucumber/tag-expressions": "6.1.2",
++        "assertion-error-formatter": "^3.0.0",
++        "capital-case": "^1.0.4",
++        "chalk": "^4.1.2",
++        "cli-table3": "0.6.5",
++        "commander": "^10.0.0",
++        "debug": "^4.3.4",
++        "error-stack-parser": "^2.1.4",
++        "figures": "^3.2.0",
++        "glob": "^10.3.10",
++        "has-ansi": "^4.0.1",
++        "indent-string": "^4.0.0",
++        "is-installed-globally": "^0.4.0",
++        "is-stream": "^2.0.0",
++        "knuth-shuffle-seeded": "^1.0.6",
++        "lodash.merge": "^4.6.2",
++        "lodash.mergewith": "^4.6.2",
++        "luxon": "3.6.1",
++        "mime": "^3.0.0",
++        "mkdirp": "^2.1.5",
++        "mz": "^2.7.0",
++        "progress": "^2.0.3",
++        "read-package-up": "^11.0.0",
++        "semver": "7.7.1",
++        "string-argv": "0.3.1",
++        "supports-color": "^8.1.1",
++        "type-fest": "^4.41.0",
++        "util-arity": "^1.1.0",
++        "yaml": "^2.2.2",
++        "yup": "1.6.1"
++      },
++      "bin": {
++        "cucumber-js": "bin/cucumber.js"
++      },
++      "engines": {
++        "node": "18 || 20 || 22 || >=23"
++      },
++      "funding": {
++        "url": "https://opencollective.com/cucumber"
++      }
++    },
++    "node_modules/@cucumber/cucumber-expressions": {
++      "version": "18.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/cucumber-expressions/-/cucumber-expressions-18.0.1.tgz",
++      "integrity": "sha512-NSid6bI+7UlgMywl5octojY5NXnxR9uq+JisjOrO52VbFsQM6gTWuQFE8syI10KnIBEdPzuEUSVEeZ0VFzRnZA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "regexp-match-indices": "1.0.2"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/brace-expansion": {
++      "version": "2.1.8",
++      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz",
++      "integrity": "sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "balanced-match": "^1.0.0"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/glob": {
++      "version": "10.5.0",
++      "resolved": "https://registry.npmjs.org/glob/-/glob-10.5.0.tgz",
++      "integrity": "sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==",
++      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "foreground-child": "^3.1.0",
++        "jackspeak": "^3.1.2",
++        "minimatch": "^9.0.4",
++        "minipass": "^7.1.2",
++        "package-json-from-dist": "^1.0.0",
++        "path-scurry": "^1.11.1"
++      },
++      "bin": {
++        "glob": "dist/esm/bin.mjs"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/minimatch": {
++      "version": "9.0.9",
++      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-9.0.9.tgz",
++      "integrity": "sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "brace-expansion": "^2.0.2"
++      },
++      "engines": {
++        "node": ">=16 || 14 >=14.17"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/semver": {
++      "version": "7.7.1",
++      "resolved": "https://registry.npmjs.org/semver/-/semver-7.7.1.tgz",
++      "integrity": "sha512-hlq8tAfn0m/61p4BVRcPzIGr6LKiMwo4VM6dGi6pt4qcRkmNzTcWq6eCEjEh+qXjkMDvPlOFFSGwQjoEa6gyMA==",
++      "dev": true,
++      "license": "ISC",
++      "bin": {
++        "semver": "bin/semver.js"
++      },
++      "engines": {
++        "node": ">=10"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/supports-color": {
++      "version": "8.1.1",
++      "resolved": "https://registry.npmjs.org/supports-color/-/supports-color-8.1.1.tgz",
++      "integrity": "sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "has-flag": "^4.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/supports-color?sponsor=1"
++      }
++    },
++    "node_modules/@cucumber/cucumber/node_modules/type-fest": {
++      "version": "4.41.0",
++      "resolved": "https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz",
++      "integrity": "sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==",
++      "dev": true,
++      "license": "(MIT OR CC0-1.0)",
++      "engines": {
++        "node": ">=16"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/@cucumber/gherkin": {
++      "version": "30.0.4",
++      "resolved": "https://registry.npmjs.org/@cucumber/gherkin/-/gherkin-30.0.4.tgz",
++      "integrity": "sha512-pb7lmAJqweZRADTTsgnC3F5zbTh3nwOB1M83Q9ZPbUKMb3P76PzK6cTcPTJBHWy3l7isbigIv+BkDjaca6C8/g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@cucumber/messages": ">=19.1.4 <=26"
++      }
++    },
++    "node_modules/@cucumber/gherkin-streams": {
++      "version": "5.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/gherkin-streams/-/gherkin-streams-5.0.1.tgz",
++      "integrity": "sha512-/7VkIE/ASxIP/jd4Crlp4JHXqdNFxPGQokqWqsaCCiqBiu5qHoKMxcWNlp9njVL/n9yN4S08OmY3ZR8uC5x74Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "commander": "9.1.0",
++        "source-map-support": "0.5.21"
++      },
++      "bin": {
++        "gherkin-javascript": "bin/gherkin"
++      },
++      "peerDependencies": {
++        "@cucumber/gherkin": ">=22.0.0",
++        "@cucumber/message-streams": ">=4.0.0",
++        "@cucumber/messages": ">=17.1.1"
++      }
++    },
++    "node_modules/@cucumber/gherkin-streams/node_modules/commander": {
++      "version": "9.1.0",
++      "resolved": "https://registry.npmjs.org/commander/-/commander-9.1.0.tgz",
++      "integrity": "sha512-i0/MaqBtdbnJ4XQs4Pmyb+oFQl+q0lsAmokVUH92SlSw4fkeAcG3bVon+Qt7hmtF+u3Het6o4VgrcY3qAoEB6w==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": "^12.20.0 || >=14"
++      }
++    },
++    "node_modules/@cucumber/gherkin-streams/node_modules/source-map-support": {
++      "version": "0.5.21",
++      "resolved": "https://registry.npmjs.org/source-map-support/-/source-map-support-0.5.21.tgz",
++      "integrity": "sha512-uBHU3L3czsIyYXKX88fdrGovxdSCoTGDRZ6SYXtSRxLZUzHg5P/66Ht6uoUlHu9EZod+inXhKo3qQgwXUT/y1w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "buffer-from": "^1.0.0",
++        "source-map": "^0.6.0"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils": {
++      "version": "9.2.0",
++      "resolved": "https://registry.npmjs.org/@cucumber/gherkin-utils/-/gherkin-utils-9.2.0.tgz",
++      "integrity": "sha512-3nmRbG1bUAZP3fAaUBNmqWO0z0OSkykZZotfLjyhc8KWwDSOrOmMJlBTd474lpA8EWh4JFLAX3iXgynBqBvKzw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@cucumber/gherkin": "^31.0.0",
++        "@cucumber/messages": "^27.0.0",
++        "@teppeis/multimaps": "3.0.0",
++        "commander": "13.1.0",
++        "source-map-support": "^0.5.21"
++      },
++      "bin": {
++        "gherkin-utils": "bin/gherkin-utils"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils/node_modules/@cucumber/gherkin": {
++      "version": "31.0.0",
++      "resolved": "https://registry.npmjs.org/@cucumber/gherkin/-/gherkin-31.0.0.tgz",
++      "integrity": "sha512-wlZfdPif7JpBWJdqvHk1Mkr21L5vl4EfxVUOS4JinWGf3FLRV6IKUekBv5bb5VX79fkDcfDvESzcQ8WQc07Wgw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@cucumber/messages": ">=19.1.4 <=26"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils/node_modules/@cucumber/gherkin/node_modules/@cucumber/messages": {
++      "version": "26.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/messages/-/messages-26.0.1.tgz",
++      "integrity": "sha512-DIxSg+ZGariumO+Lq6bn4kOUIUET83A4umrnWmidjGFl8XxkBieUZtsmNbLYgH/gnsmP07EfxxdTr0hOchV1Sg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/uuid": "10.0.0",
++        "class-transformer": "0.5.1",
++        "reflect-metadata": "0.2.2",
++        "uuid": "10.0.0"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils/node_modules/commander": {
++      "version": "13.1.0",
++      "resolved": "https://registry.npmjs.org/commander/-/commander-13.1.0.tgz",
++      "integrity": "sha512-/rFeCpNJQbhSZjGVwO9RFV3xPqbnERS8MmIQzCtD/zl6gpJuV/bMLuN92oG3F7d8oDEHHRrujSXNUr8fpjntKw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils/node_modules/source-map-support": {
++      "version": "0.5.21",
++      "resolved": "https://registry.npmjs.org/source-map-support/-/source-map-support-0.5.21.tgz",
++      "integrity": "sha512-uBHU3L3czsIyYXKX88fdrGovxdSCoTGDRZ6SYXtSRxLZUzHg5P/66Ht6uoUlHu9EZod+inXhKo3qQgwXUT/y1w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "buffer-from": "^1.0.0",
++        "source-map": "^0.6.0"
++      }
++    },
++    "node_modules/@cucumber/gherkin-utils/node_modules/uuid": {
++      "version": "10.0.0",
++      "resolved": "https://registry.npmjs.org/uuid/-/uuid-10.0.0.tgz",
++      "integrity": "sha512-8XkAphELsDnEGrDxUOHB3RGvXz6TeuYSGEZBOjtTtPm2lwhGBjLgOzLHB63IUWfBpNucQjND6d3AOudO+H3RWQ==",
++      "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
++      "dev": true,
++      "funding": [
++        "https://github.com/sponsors/broofa",
++        "https://github.com/sponsors/ctavan"
++      ],
++      "license": "MIT",
++      "bin": {
++        "uuid": "dist/bin/uuid"
++      }
++    },
++    "node_modules/@cucumber/gherkin/node_modules/@cucumber/messages": {
++      "version": "26.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/messages/-/messages-26.0.1.tgz",
++      "integrity": "sha512-DIxSg+ZGariumO+Lq6bn4kOUIUET83A4umrnWmidjGFl8XxkBieUZtsmNbLYgH/gnsmP07EfxxdTr0hOchV1Sg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/uuid": "10.0.0",
++        "class-transformer": "0.5.1",
++        "reflect-metadata": "0.2.2",
++        "uuid": "10.0.0"
++      }
++    },
++    "node_modules/@cucumber/gherkin/node_modules/uuid": {
++      "version": "10.0.0",
++      "resolved": "https://registry.npmjs.org/uuid/-/uuid-10.0.0.tgz",
++      "integrity": "sha512-8XkAphELsDnEGrDxUOHB3RGvXz6TeuYSGEZBOjtTtPm2lwhGBjLgOzLHB63IUWfBpNucQjND6d3AOudO+H3RWQ==",
++      "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
++      "dev": true,
++      "funding": [
++        "https://github.com/sponsors/broofa",
++        "https://github.com/sponsors/ctavan"
++      ],
++      "license": "MIT",
++      "bin": {
++        "uuid": "dist/bin/uuid"
++      }
++    },
++    "node_modules/@cucumber/html-formatter": {
++      "version": "21.10.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/html-formatter/-/html-formatter-21.10.1.tgz",
++      "integrity": "sha512-isaaNMNnBYThsvaHy7i+9kkk9V3+rhgdkt0pd6TCY6zY1CSRZQ7tG6ST9pYyRaECyfbCeF7UGH0KpNEnh6UNvQ==",
++      "dev": true,
++      "license": "MIT",
++      "peerDependencies": {
++        "@cucumber/messages": ">=18"
++      }
++    },
++    "node_modules/@cucumber/junit-xml-formatter": {
++      "version": "0.7.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/junit-xml-formatter/-/junit-xml-formatter-0.7.1.tgz",
++      "integrity": "sha512-AzhX+xFE/3zfoYeqkT7DNq68wAQfBcx4Dk9qS/ocXM2v5tBv6eFQ+w8zaSfsktCjYzu4oYRH/jh4USD1CYHfaQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@cucumber/query": "^13.0.2",
++        "@teppeis/multimaps": "^3.0.0",
++        "luxon": "^3.5.0",
++        "xmlbuilder": "^15.1.1"
++      },
++      "peerDependencies": {
++        "@cucumber/messages": "*"
++      }
++    },
++    "node_modules/@cucumber/message-streams": {
++      "version": "4.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/message-streams/-/message-streams-4.0.1.tgz",
++      "integrity": "sha512-Kxap9uP5jD8tHUZVjTWgzxemi/0uOsbGjd4LBOSxcJoOCRbESFwemUzilJuzNTB8pcTQUh8D5oudUyxfkJOKmA==",
++      "dev": true,
++      "license": "MIT",
++      "peerDependencies": {
++        "@cucumber/messages": ">=17.1.1"
++      }
++    },
++    "node_modules/@cucumber/messages": {
++      "version": "27.2.0",
++      "resolved": "https://registry.npmjs.org/@cucumber/messages/-/messages-27.2.0.tgz",
++      "integrity": "sha512-f2o/HqKHgsqzFLdq6fAhfG1FNOQPdBdyMGpKwhb7hZqg0yZtx9BVqkTyuoNk83Fcvk3wjMVfouFXXHNEk4nddA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/uuid": "10.0.0",
++        "class-transformer": "0.5.1",
++        "reflect-metadata": "0.2.2",
++        "uuid": "11.0.5"
++      }
++    },
++    "node_modules/@cucumber/pretty-formatter": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/@cucumber/pretty-formatter/-/pretty-formatter-1.0.1.tgz",
++      "integrity": "sha512-A1lU4VVP0aUWdOTmpdzvXOyEYuPtBDI0xYwYJnmoMDplzxMdhcHk86lyyvYDoMoPzzq6OkOE3isuosvUU4X7IQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^5.0.0",
++        "cli-table3": "^0.6.0",
++        "figures": "^3.2.0",
++        "ts-dedent": "^2.0.0"
++      },
++      "peerDependencies": {
++        "@cucumber/cucumber": ">=7.0.0",
++        "@cucumber/messages": "*"
++      }
++    },
++    "node_modules/@cucumber/pretty-formatter/node_modules/ansi-styles": {
++      "version": "5.2.0",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-5.2.0.tgz",
++      "integrity": "sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-styles?sponsor=1"
++      }
++    },
++    "node_modules/@cucumber/query": {
++      "version": "13.6.0",
++      "resolved": "https://registry.npmjs.org/@cucumber/query/-/query-13.6.0.tgz",
++      "integrity": "sha512-tiDneuD5MoWsJ9VKPBmQok31mSX9Ybl+U4wqDoXeZgsXHDURqzM3rnpWVV3bC34y9W6vuFxrlwF/m7HdOxwqRw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@teppeis/multimaps": "3.0.0",
++        "lodash.sortby": "^4.7.0"
++      },
++      "peerDependencies": {
++        "@cucumber/messages": "*"
++      }
++    },
++    "node_modules/@cucumber/tag-expressions": {
++      "version": "6.1.2",
++      "resolved": "https://registry.npmjs.org/@cucumber/tag-expressions/-/tag-expressions-6.1.2.tgz",
++      "integrity": "sha512-xa3pER+ntZhGCxRXSguDTKEHTZpUUsp+RzTRNnit+vi5cqnk6abLdSLg5i3HZXU3c74nQ8afQC6IT507EN74oQ==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@isaacs/cliui": {
++      "version": "8.0.2",
++      "resolved": "https://registry.npmjs.org/@isaacs/cliui/-/cliui-8.0.2.tgz",
++      "integrity": "sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "string-width": "^5.1.2",
++        "string-width-cjs": "npm:string-width@^4.2.0",
++        "strip-ansi": "^7.0.1",
++        "strip-ansi-cjs": "npm:strip-ansi@^6.0.1",
++        "wrap-ansi": "^8.1.0",
++        "wrap-ansi-cjs": "npm:wrap-ansi@^7.0.0"
++      },
++      "engines": {
++        "node": ">=12"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/ansi-regex": {
++      "version": "6.6.0",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.6.0.tgz",
++      "integrity": "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-regex?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/ansi-styles": {
++      "version": "6.2.3",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-6.2.3.tgz",
++      "integrity": "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-styles?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/emoji-regex": {
++      "version": "9.2.2",
++      "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-9.2.2.tgz",
++      "integrity": "sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@isaacs/cliui/node_modules/string-width": {
++      "version": "5.1.2",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-5.1.2.tgz",
++      "integrity": "sha512-HnLOCR3vjcY8beoNLtcjZ5/nxn2afmME6lhrDrebokqMap+XbeW8n9TXpPDOqdGK5qcI3oT0GKTW6wC7EMiVqA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "eastasianwidth": "^0.2.0",
++        "emoji-regex": "^9.2.2",
++        "strip-ansi": "^7.0.1"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/strip-ansi": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
++      "integrity": "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^6.2.2"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/strip-ansi?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/wrap-ansi": {
++      "version": "8.1.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-8.1.0.tgz",
++      "integrity": "sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^6.1.0",
++        "string-width": "^5.0.1",
++        "strip-ansi": "^7.0.1"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
+     "node_modules/@istanbuljs/load-nyc-config": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/@istanbuljs/load-nyc-config/-/load-nyc-config-1.1.0.tgz",
+@@ -919,6 +1452,17 @@
+         "sparse-bitfield": "^3.0.3"
+       }
+     },
++    "node_modules/@pkgjs/parseargs": {
++      "version": "0.11.0",
++      "resolved": "https://registry.npmjs.org/@pkgjs/parseargs/-/parseargs-0.11.0.tgz",
++      "integrity": "sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "engines": {
++        "node": ">=14"
++      }
++    },
+     "node_modules/@sinclair/typebox": {
+       "version": "0.27.12",
+       "resolved": "https://registry.npmjs.org/@sinclair/typebox/-/typebox-0.27.12.tgz",
+@@ -952,6 +1496,16 @@
+       "integrity": "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==",
+       "license": "MIT"
+     },
++    "node_modules/@teppeis/multimaps": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/@teppeis/multimaps/-/multimaps-3.0.0.tgz",
++      "integrity": "sha512-ID7fosbc50TbT0MK0EG12O+gAP3W3Aa/Pz4DaTtQtEvlc9Odaqi0de+xuZ7Li2GtK4HzEX7IuRWS/JmZLksR3Q==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=14"
++      }
++    },
+     "node_modules/@tootallnate/once": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/@tootallnate/once/-/once-2.0.1.tgz",
+@@ -1061,11 +1615,17 @@
+       "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.5.tgz",
+       "integrity": "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==",
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "undici-types": "~8.9.0"
+       }
+     },
++    "node_modules/@types/normalize-package-data": {
++      "version": "2.4.4",
++      "resolved": "https://registry.npmjs.org/@types/normalize-package-data/-/normalize-package-data-2.4.4.tgz",
++      "integrity": "sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/@types/stack-utils": {
+       "version": "2.0.3",
+       "resolved": "https://registry.npmjs.org/@types/stack-utils/-/stack-utils-2.0.3.tgz",
+@@ -1080,6 +1640,13 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/uuid": {
++      "version": "10.0.0",
++      "resolved": "https://registry.npmjs.org/@types/uuid/-/uuid-10.0.0.tgz",
++      "integrity": "sha512-7gqG38EyHgyP1S+7+xomFtL+ZNHcKv6DwNaCZmJmo1vgMugyF3TCnXVg4t1uk89mLNwnLtnY3TpOpCOyp1/xHQ==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/@types/webidl-conversions": {
+       "version": "7.0.3",
+       "resolved": "https://registry.npmjs.org/@types/webidl-conversions/-/webidl-conversions-7.0.3.tgz",
+@@ -1225,6 +1792,13 @@
+         "url": "https://github.com/chalk/ansi-styles?sponsor=1"
+       }
+     },
++    "node_modules/any-promise": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/any-promise/-/any-promise-1.3.0.tgz",
++      "integrity": "sha512-7UvmKalWRt1wgjL1RrGxoSJW/0QZFIegpeGvZG9kjp8vrRu55XTHbwnqq2GpXm9uLbcuhxm3IqX9OB4MZR1b2A==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/anymatch": {
+       "version": "3.1.3",
+       "resolved": "https://registry.npmjs.org/anymatch/-/anymatch-3.1.3.tgz",
+@@ -1255,6 +1829,18 @@
+         "sprintf-js": "~1.0.2"
+       }
+     },
++    "node_modules/assertion-error-formatter": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/assertion-error-formatter/-/assertion-error-formatter-3.0.0.tgz",
++      "integrity": "sha512-6YyAVLrEze0kQ7CmJfUgrLHb+Y7XghmL2Ie7ijVa2Y9ynP3LV+VDiwFk62Dn0qtqbmY0BT0ss6p1xxpiF2PYbQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "diff": "^4.0.1",
++        "pad-right": "^0.2.2",
++        "repeat-string": "^1.6.1"
++      }
++    },
+     "node_modules/asynckit": {
+       "version": "0.4.0",
+       "resolved": "https://registry.npmjs.org/asynckit/-/asynckit-0.4.0.tgz",
+@@ -1499,7 +2085,6 @@
+         }
+       ],
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "baseline-browser-mapping": "^2.11.37",
+         "caniuse-lite": "^1.0.30001826",
+@@ -1636,6 +2221,18 @@
+       ],
+       "license": "CC-BY-4.0"
+     },
++    "node_modules/capital-case": {
++      "version": "1.0.4",
++      "resolved": "https://registry.npmjs.org/capital-case/-/capital-case-1.0.4.tgz",
++      "integrity": "sha512-ds37W8CytHgwnhGGTi88pcPyR15qoNkOpYwmMMfnWqqWgESapLqvDx6huFjQ5vqWSn2Z06173XNA7LtMOeUh1A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "no-case": "^3.0.4",
++        "tslib": "^2.0.3",
++        "upper-case-first": "^2.0.2"
++      }
++    },
+     "node_modules/chalk": {
+       "version": "4.1.2",
+       "resolved": "https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz",
+@@ -1686,6 +2283,29 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/class-transformer": {
++      "version": "0.5.1",
++      "resolved": "https://registry.npmjs.org/class-transformer/-/class-transformer-0.5.1.tgz",
++      "integrity": "sha512-SQa1Ws6hUbfC98vKGxZH3KFY0Y1lm5Zm0SY8XX9zbK7FJCyVEac3ATW0RIpwzW+oOfmHE5PMPufDG9hCfoEOMw==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/cli-table3": {
++      "version": "0.6.5",
++      "resolved": "https://registry.npmjs.org/cli-table3/-/cli-table3-0.6.5.tgz",
++      "integrity": "sha512-+W/5efTR7y5HRD7gACw9yQjqMVvEMLBHmboM/kPWam+H+Hmyrgjh6YncVKK122YZkXrLudzTuAukUw9FnMf7IQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "string-width": "^4.2.0"
++      },
++      "engines": {
++        "node": "10.* || >= 12.*"
++      },
++      "optionalDependencies": {
++        "@colors/colors": "1.5.0"
++      }
++    },
+     "node_modules/cliui": {
+       "version": "8.0.1",
+       "resolved": "https://registry.npmjs.org/cliui/-/cliui-8.0.1.tgz",
+@@ -1752,6 +2372,16 @@
+         "node": ">= 0.8"
+       }
+     },
++    "node_modules/commander": {
++      "version": "10.0.1",
++      "resolved": "https://registry.npmjs.org/commander/-/commander-10.0.1.tgz",
++      "integrity": "sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=14"
++      }
++    },
+     "node_modules/concat-map": {
+       "version": "0.0.1",
+       "resolved": "https://registry.npmjs.org/concat-map/-/concat-map-0.0.1.tgz",
+@@ -2021,6 +2651,16 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/diff": {
++      "version": "4.0.4",
++      "resolved": "https://registry.npmjs.org/diff/-/diff-4.0.4.tgz",
++      "integrity": "sha512-X07nttJQkwkfKfvTPG/KSnE2OMdcUCao6+eXF3wmnIQRn2aPAHH3VxDbDOdegkd6JbPsXqShpvEOHfAT+nCNwQ==",
++      "dev": true,
++      "license": "BSD-3-Clause",
++      "engines": {
++        "node": ">=0.3.1"
++      }
++    },
+     "node_modules/diff-sequences": {
+       "version": "29.6.3",
+       "resolved": "https://registry.npmjs.org/diff-sequences/-/diff-sequences-29.6.3.tgz",
+@@ -2074,6 +2714,13 @@
+         "node": ">= 0.4"
+       }
+     },
++    "node_modules/eastasianwidth": {
++      "version": "0.2.0",
++      "resolved": "https://registry.npmjs.org/eastasianwidth/-/eastasianwidth-0.2.0.tgz",
++      "integrity": "sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/ecdsa-sig-formatter": {
+       "version": "1.0.11",
+       "resolved": "https://registry.npmjs.org/ecdsa-sig-formatter/-/ecdsa-sig-formatter-1.0.11.tgz",
+@@ -2148,6 +2795,16 @@
+         "is-arrayish": "^0.2.1"
+       }
+     },
++    "node_modules/error-stack-parser": {
++      "version": "2.1.4",
++      "resolved": "https://registry.npmjs.org/error-stack-parser/-/error-stack-parser-2.1.4.tgz",
++      "integrity": "sha512-Sk5V6wVazPhq5MhpO+AUxJn5x7XSXGl1R93Vn7i+zS15KDVxQijejNCrz8340/2bgLBjR9GtEG8ZVKONDjcqGQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "stackframe": "^1.3.4"
++      }
++    },
+     "node_modules/es-define-property": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
+@@ -2404,6 +3061,32 @@
+         "bser": "2.1.2"
+       }
+     },
++    "node_modules/figures": {
++      "version": "3.2.0",
++      "resolved": "https://registry.npmjs.org/figures/-/figures-3.2.0.tgz",
++      "integrity": "sha512-yaduQFRKLXYOGgEn6AZau90j3ggSOyiqXU0F9JZfeXYhNa+Jk4X+s45A2zg5jns87GAFa34BBm2kXw4XpNcbdg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "escape-string-regexp": "^1.0.5"
++      },
++      "engines": {
++        "node": ">=8"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/figures/node_modules/escape-string-regexp": {
++      "version": "1.0.5",
++      "resolved": "https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-1.0.5.tgz",
++      "integrity": "sha512-vbRorB5FUQWvla16U8R/qgaFIya2qGzwDrNmCZuYKrbdSUMG6I1ZCGQRefkRVhuOkIGVne7BQ35DSfo1qvJqFg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.8.0"
++      }
++    },
+     "node_modules/fill-range": {
+       "version": "7.1.1",
+       "resolved": "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz",
+@@ -2452,6 +3135,49 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/find-up-simple": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/find-up-simple/-/find-up-simple-1.0.1.tgz",
++      "integrity": "sha512-afd4O7zpqHeRyg4PfDQsXmlDe2PfdHtJt6Akt8jOWaApLOZk5JXs6VMR29lz03pRe9mpykrRCYIYxaJYcfpncQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/foreground-child": {
++      "version": "3.3.1",
++      "resolved": "https://registry.npmjs.org/foreground-child/-/foreground-child-3.3.1.tgz",
++      "integrity": "sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "cross-spawn": "^7.0.6",
++        "signal-exit": "^4.0.1"
++      },
++      "engines": {
++        "node": ">=14"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/foreground-child/node_modules/signal-exit": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz",
++      "integrity": "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">=14"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
+     "node_modules/form-data": {
+       "version": "4.0.6",
+       "resolved": "https://registry.npmjs.org/form-data/-/form-data-4.0.6.tgz",
+@@ -2652,6 +3378,22 @@
+         "url": "https://github.com/sponsors/isaacs"
+       }
+     },
++    "node_modules/global-dirs": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/global-dirs/-/global-dirs-3.0.1.tgz",
++      "integrity": "sha512-NBcGGFbBA9s1VzD41QXDG+3++t9Mn5t1FpLdhESY6oKY4gYTFpX4wO3sqGUa0Srjtbfj3szX0RnemmrVRUdULA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ini": "2.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/gopd": {
+       "version": "1.2.0",
+       "resolved": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+@@ -2671,6 +3413,29 @@
+       "dev": true,
+       "license": "BlueOak-1.0.0"
+     },
++    "node_modules/has-ansi": {
++      "version": "4.0.1",
++      "resolved": "https://registry.npmjs.org/has-ansi/-/has-ansi-4.0.1.tgz",
++      "integrity": "sha512-Qr4RtTm30xvEdqUXbSBVWDu+PrTokJOwe/FU+VdfJPk+MXAPoeOzKpRyrDTnZIJwAkQ4oBLTU53nu0HrkF/Z2A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^4.1.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/has-ansi/node_modules/ansi-regex": {
++      "version": "4.1.1",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-4.1.1.tgz",
++      "integrity": "sha512-ILlv4k/3f6vfQ4OoP2AGvirOktlQ98ZEL1k9FaQjxa3L1abBgbuTDAdPOpvbGncC0BTVQrl+OM8xZGK6tWXt7g==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/has-flag": {
+       "version": "4.0.0",
+       "resolved": "https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz",
+@@ -2721,6 +3486,26 @@
+         "node": ">= 0.4"
+       }
+     },
++    "node_modules/hosted-git-info": {
++      "version": "7.0.2",
++      "resolved": "https://registry.npmjs.org/hosted-git-info/-/hosted-git-info-7.0.2.tgz",
++      "integrity": "sha512-puUZAUKT5m8Zzvs72XWy3HtvVbTWljRE66cP60bxJzAqf2DgICo7lYTY2IHUmLnNpjYvw5bvmoHvPc0QO2a62w==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "lru-cache": "^10.0.1"
++      },
++      "engines": {
++        "node": "^16.14.0 || >=18.0.0"
++      }
++    },
++    "node_modules/hosted-git-info/node_modules/lru-cache": {
++      "version": "10.4.3",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-10.4.3.tgz",
++      "integrity": "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/html-encoding-sniffer": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-3.0.0.tgz",
+@@ -2846,6 +3631,29 @@
+         "node": ">=0.8.19"
+       }
+     },
++    "node_modules/indent-string": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/indent-string/-/indent-string-4.0.0.tgz",
++      "integrity": "sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/index-to-position": {
++      "version": "1.2.0",
++      "resolved": "https://registry.npmjs.org/index-to-position/-/index-to-position-1.2.0.tgz",
++      "integrity": "sha512-Yg7+ztRkqslMAS2iFaU+Oa4KTSidr63OsFGlOrJoW981kIYO3CGCS3wA95P1mUi/IVSJkn0D479KTJpVpvFNuw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/inflight": {
+       "version": "1.0.6",
+       "resolved": "https://registry.npmjs.org/inflight/-/inflight-1.0.6.tgz",
+@@ -2864,6 +3672,16 @@
+       "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+       "license": "ISC"
+     },
++    "node_modules/ini": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/ini/-/ini-2.0.0.tgz",
++      "integrity": "sha512-7PnF4oN3CvZF23ADhA5wRaYEQpJ8qygSkbtTXWBeXWXmEVRXK+1ITciHWwHhsjv1TmW0MgacIv6hEi5pX5NQdA==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">=10"
++      }
++    },
+     "node_modules/ipaddr.js": {
+       "version": "1.9.1",
+       "resolved": "https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-1.9.1.tgz",
+@@ -2916,6 +3734,23 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/is-installed-globally": {
++      "version": "0.4.0",
++      "resolved": "https://registry.npmjs.org/is-installed-globally/-/is-installed-globally-0.4.0.tgz",
++      "integrity": "sha512-iwGqO3J21aaSkC7jWnHP/difazwS7SFeIqxv6wEtLU8Y5KlzFTjyqcSIT0d8s4+dDhKytsk9PJZ2BkS5eZwQRQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "global-dirs": "^3.0.0",
++        "is-path-inside": "^3.0.2"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/is-number": {
+       "version": "7.0.0",
+       "resolved": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
+@@ -2926,6 +3761,16 @@
+         "node": ">=0.12.0"
+       }
+     },
++    "node_modules/is-path-inside": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/is-path-inside/-/is-path-inside-3.0.3.tgz",
++      "integrity": "sha512-Fd4gABb+ycGAmKou8eMftCupSir5lRxqf4aD/vd0cD2qc4HL07OjCeuHMr8Ro4CoMaeCKDB0/ECBOVWjTwUvPQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/is-potential-custom-element-name": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
+@@ -3036,6 +3881,22 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/jackspeak": {
++      "version": "3.4.3",
++      "resolved": "https://registry.npmjs.org/jackspeak/-/jackspeak-3.4.3.tgz",
++      "integrity": "sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "@isaacs/cliui": "^8.0.2"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      },
++      "optionalDependencies": {
++        "@pkgjs/parseargs": "^0.11.0"
++      }
++    },
+     "node_modules/jest": {
+       "version": "29.7.0",
+       "resolved": "https://registry.npmjs.org/jest/-/jest-29.7.0.tgz",
+@@ -3836,6 +4697,16 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/knuth-shuffle-seeded": {
++      "version": "1.0.6",
++      "resolved": "https://registry.npmjs.org/knuth-shuffle-seeded/-/knuth-shuffle-seeded-1.0.6.tgz",
++      "integrity": "sha512-9pFH0SplrfyKyojCLxZfMcvkhf5hH0d+UwR9nTVJ/DDQJGuzcXjTwB7TP7sDfehSudlGGaOLblmEWqv04ERVWg==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "seed-random": "~2.2.0"
++      }
++    },
+     "node_modules/leven": {
+       "version": "3.1.0",
+       "resolved": "https://registry.npmjs.org/leven/-/leven-3.1.0.tgz",
+@@ -3902,18 +4773,49 @@
+       "integrity": "sha512-0wJxfxH1wgO3GrbuP+dTTk7op+6L41QCXbGINEmD+ny/G/eCqGzxyCsh7159S+mgDDcoarnBw6PC1PS5+wUGgw==",
+       "license": "MIT"
+     },
++    "node_modules/lodash.merge": {
++      "version": "4.6.2",
++      "resolved": "https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz",
++      "integrity": "sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/lodash.mergewith": {
++      "version": "4.6.2",
++      "resolved": "https://registry.npmjs.org/lodash.mergewith/-/lodash.mergewith-4.6.2.tgz",
++      "integrity": "sha512-GK3g5RPZWTRSeLSpgP8Xhra+pnjBC56q9FZYe1d5RN3TJ35dbkGy3YqBSMbyCrlbi+CM9Z3Jk5yTL7RCsqboyQ==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/lodash.once": {
+       "version": "4.1.1",
+       "resolved": "https://registry.npmjs.org/lodash.once/-/lodash.once-4.1.1.tgz",
+       "integrity": "sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==",
+       "license": "MIT"
+     },
++    "node_modules/lodash.sortby": {
++      "version": "4.7.0",
++      "resolved": "https://registry.npmjs.org/lodash.sortby/-/lodash.sortby-4.7.0.tgz",
++      "integrity": "sha512-HDWXG8isMntAyRF5vZ7xKuEvOhT4AhlRt/3czTSjvGUxjYCBVRQY48ViDHyfYz9VIoBkW4TMGQNapx+l3RUwdA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/long": {
+       "version": "5.3.2",
+       "resolved": "https://registry.npmjs.org/long/-/long-5.3.2.tgz",
+       "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
+       "license": "Apache-2.0"
+     },
++    "node_modules/lower-case": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/lower-case/-/lower-case-2.0.2.tgz",
++      "integrity": "sha512-7fm3l3NAF9WfN6W3JOmf5drwpVqX78JtoGJ3A6W0a6ZnldM41w2fV5D490psKFTpMds8TJse/eHLFFsNHHjHgg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "tslib": "^2.0.3"
++      }
++    },
+     "node_modules/lru-cache": {
+       "version": "5.1.1",
+       "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-5.1.1.tgz",
+@@ -3939,6 +4841,16 @@
+         "url": "https://github.com/sponsors/wellwelwel"
+       }
+     },
++    "node_modules/luxon": {
++      "version": "3.6.1",
++      "resolved": "https://registry.npmjs.org/luxon/-/luxon-3.6.1.tgz",
++      "integrity": "sha512-tJLxrKJhO2ukZ5z0gyjY1zPh3Rh88Ej9P7jNrZiHMUXHae1yvI2imgOZtL1TO8TW6biMMKfTtAOoEJANgtWBMQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      }
++    },
+     "node_modules/make-dir": {
+       "version": "4.0.0",
+       "resolved": "https://registry.npmjs.org/make-dir/-/make-dir-4.0.0.tgz",
+@@ -4026,6 +4938,19 @@
+         "node": ">=8.6"
+       }
+     },
++    "node_modules/mime": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/mime/-/mime-3.0.0.tgz",
++      "integrity": "sha512-jSCU7/VB1loIWBZe14aEYHU/+1UMEHoaO7qxCOVJOw9GgH72VAWppxNcjU+x9a2k3GSIBXNKxXQFqRvvZ7vr3A==",
++      "dev": true,
++      "license": "MIT",
++      "bin": {
++        "mime": "cli.js"
++      },
++      "engines": {
++        "node": ">=10.0.0"
++      }
++    },
+     "node_modules/mime-db": {
+       "version": "1.54.0",
+       "resolved": "https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz",
+@@ -4074,6 +4999,32 @@
+         "node": "*"
+       }
+     },
++    "node_modules/minipass": {
++      "version": "7.1.3",
++      "resolved": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
++      "integrity": "sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "engines": {
++        "node": ">=16 || 14 >=14.17"
++      }
++    },
++    "node_modules/mkdirp": {
++      "version": "2.1.6",
++      "resolved": "https://registry.npmjs.org/mkdirp/-/mkdirp-2.1.6.tgz",
++      "integrity": "sha512-+hEnITedc8LAtIP9u3HJDFIdcLV2vXP33sqLLIzkv1Db1zO/1OxbvYf0Y1OC/S/Qo5dxHXepofhmxL02PsKe+A==",
++      "dev": true,
++      "license": "MIT",
++      "bin": {
++        "mkdirp": "dist/cjs/src/bin.js"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
+     "node_modules/mongodb": {
+       "version": "7.7.0",
+       "resolved": "https://registry.npmjs.org/mongodb/-/mongodb-7.7.0.tgz",
+@@ -4261,6 +5212,18 @@
+         "@types/node": ">= 8"
+       }
+     },
++    "node_modules/mz": {
++      "version": "2.7.0",
++      "resolved": "https://registry.npmjs.org/mz/-/mz-2.7.0.tgz",
++      "integrity": "sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "any-promise": "^1.0.0",
++        "object-assign": "^4.0.1",
++        "thenify-all": "^1.0.0"
++      }
++    },
+     "node_modules/named-placeholders": {
+       "version": "1.1.6",
+       "resolved": "https://registry.npmjs.org/named-placeholders/-/named-placeholders-1.1.6.tgz",
+@@ -4296,6 +5259,17 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
++    "node_modules/no-case": {
++      "version": "3.0.4",
++      "resolved": "https://registry.npmjs.org/no-case/-/no-case-3.0.4.tgz",
++      "integrity": "sha512-fgAN3jGAh+RoxUGZHTSOLJIqUc2wmoBwGR4tbpNAKmmovFoWq0OdRkb0VkldReO2a2iBT/OEulG9XSUc10r3zg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "lower-case": "^2.0.2",
++        "tslib": "^2.0.3"
++      }
++    },
+     "node_modules/node-addon-api": {
+       "version": "8.9.2",
+       "resolved": "https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.9.2.tgz",
+@@ -4333,6 +5307,21 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/normalize-package-data": {
++      "version": "6.0.2",
++      "resolved": "https://registry.npmjs.org/normalize-package-data/-/normalize-package-data-6.0.2.tgz",
++      "integrity": "sha512-V6gygoYb/5EmNI+MEGrWkC+e6+Rr7mTmfHrxDbLzxQogBkgzo76rkok0Am6thgSF7Mv2nLOajAJj5vDJZEFn7g==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "hosted-git-info": "^7.0.0",
++        "semver": "^7.3.5",
++        "validate-npm-package-license": "^3.0.4"
++      },
++      "engines": {
++        "node": "^16.14.0 || >=18.0.0"
++      }
++    },
+     "node_modules/normalize-path": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/normalize-path/-/normalize-path-3.0.0.tgz",
+@@ -4480,6 +5469,26 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/package-json-from-dist": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/package-json-from-dist/-/package-json-from-dist-1.0.1.tgz",
++      "integrity": "sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0"
++    },
++    "node_modules/pad-right": {
++      "version": "0.2.2",
++      "resolved": "https://registry.npmjs.org/pad-right/-/pad-right-0.2.2.tgz",
++      "integrity": "sha512-4cy8M95ioIGolCoMmm2cMntGR1lPLEbOMzOKu8bzjuJP6JpzEMQcDHmh7hHLYGgob+nKe1YHFMaG4V59HQa89g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "repeat-string": "^1.5.2"
++      },
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/parse-json": {
+       "version": "5.2.0",
+       "resolved": "https://registry.npmjs.org/parse-json/-/parse-json-5.2.0.tgz",
+@@ -4548,15 +5557,39 @@
+       "dev": true,
+       "license": "MIT",
+       "engines": {
+-        "node": ">=8"
++        "node": ">=8"
++      }
++    },
++    "node_modules/path-parse": {
++      "version": "1.0.7",
++      "resolved": "https://registry.npmjs.org/path-parse/-/path-parse-1.0.7.tgz",
++      "integrity": "sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/path-scurry": {
++      "version": "1.11.1",
++      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-1.11.1.tgz",
++      "integrity": "sha512-Xa4Nw17FS9ApQFJ9umLiJS4orGjm7ZzwUrwamcGQuHSzDyth9boKDaycYdDcZDuqYATXw4HFXgaqWTctW/v1HA==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "lru-cache": "^10.2.0",
++        "minipass": "^5.0.0 || ^6.0.2 || ^7.0.0"
++      },
++      "engines": {
++        "node": ">=16 || 14 >=14.18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
+       }
+     },
+-    "node_modules/path-parse": {
+-      "version": "1.0.7",
+-      "resolved": "https://registry.npmjs.org/path-parse/-/path-parse-1.0.7.tgz",
+-      "integrity": "sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==",
++    "node_modules/path-scurry/node_modules/lru-cache": {
++      "version": "10.4.3",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-10.4.3.tgz",
++      "integrity": "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==",
+       "dev": true,
+-      "license": "MIT"
++      "license": "ISC"
+     },
+     "node_modules/path-to-regexp": {
+       "version": "8.4.2",
+@@ -4639,6 +5672,16 @@
+         "url": "https://github.com/chalk/ansi-styles?sponsor=1"
+       }
+     },
++    "node_modules/progress": {
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/progress/-/progress-2.0.3.tgz",
++      "integrity": "sha512-7PiHtLll5LdnKIMw100I+8xJXR5gW2QwWYkT6iJva0bXitZKa/XMrSbdmg3r2Xnaidz9Qumd0VPaMrZlF9V9sA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.4.0"
++      }
++    },
+     "node_modules/prompts": {
+       "version": "2.4.2",
+       "resolved": "https://registry.npmjs.org/prompts/-/prompts-2.4.2.tgz",
+@@ -4653,6 +5696,13 @@
+         "node": ">= 6"
+       }
+     },
++    "node_modules/property-expr": {
++      "version": "2.0.6",
++      "resolved": "https://registry.npmjs.org/property-expr/-/property-expr-2.0.6.tgz",
++      "integrity": "sha512-SVtmxhRE/CGkn3eZY1T6pC8Nln6Fr/lu1mKSgRud0eC73whjGfoAogbn78LkD8aFL0zz3bAFerKSnOl7NlErBA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/proxy-addr": {
+       "version": "2.0.8",
+       "resolved": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.8.tgz",
+@@ -4767,6 +5817,125 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/read-package-up": {
++      "version": "11.0.0",
++      "resolved": "https://registry.npmjs.org/read-package-up/-/read-package-up-11.0.0.tgz",
++      "integrity": "sha512-MbgfoNPANMdb4oRBNg5eqLbB2t2r+o5Ua1pNt8BqGp4I0FJZhuVSOj3PaBPni4azWuSzEdNn2evevzVmEk1ohQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "find-up-simple": "^1.0.0",
++        "read-pkg": "^9.0.0",
++        "type-fest": "^4.6.0"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/read-package-up/node_modules/type-fest": {
++      "version": "4.41.0",
++      "resolved": "https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz",
++      "integrity": "sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==",
++      "dev": true,
++      "license": "(MIT OR CC0-1.0)",
++      "engines": {
++        "node": ">=16"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/read-pkg": {
++      "version": "9.0.1",
++      "resolved": "https://registry.npmjs.org/read-pkg/-/read-pkg-9.0.1.tgz",
++      "integrity": "sha512-9viLL4/n1BJUCT1NXVTdS1jtm80yDEgR5T4yCelII49Mbj0v1rZdKqj7zCiYdbB0CuCgdrvHcNogAKTFPBocFA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/normalize-package-data": "^2.4.3",
++        "normalize-package-data": "^6.0.0",
++        "parse-json": "^8.0.0",
++        "type-fest": "^4.6.0",
++        "unicorn-magic": "^0.1.0"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/read-pkg/node_modules/parse-json": {
++      "version": "8.3.0",
++      "resolved": "https://registry.npmjs.org/parse-json/-/parse-json-8.3.0.tgz",
++      "integrity": "sha512-ybiGyvspI+fAoRQbIPRddCcSTV9/LsJbf0e/S85VLowVGzRmokfneg2kwVW/KU5rOXrPSbF1qAKPMgNTqqROQQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/code-frame": "^7.26.2",
++        "index-to-position": "^1.1.0",
++        "type-fest": "^4.39.1"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/read-pkg/node_modules/type-fest": {
++      "version": "4.41.0",
++      "resolved": "https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz",
++      "integrity": "sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==",
++      "dev": true,
++      "license": "(MIT OR CC0-1.0)",
++      "engines": {
++        "node": ">=16"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/reflect-metadata": {
++      "version": "0.2.2",
++      "resolved": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
++      "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
++      "dev": true,
++      "license": "Apache-2.0"
++    },
++    "node_modules/regexp-match-indices": {
++      "version": "1.0.2",
++      "resolved": "https://registry.npmjs.org/regexp-match-indices/-/regexp-match-indices-1.0.2.tgz",
++      "integrity": "sha512-DwZuAkt8NF5mKwGGER1EGh2PRqyvhRhhLviH+R8y8dIuaQROlUfXjt4s9ZTXstIsSkptf06BSvwcEmmfheJJWQ==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "regexp-tree": "^0.1.11"
++      }
++    },
++    "node_modules/regexp-tree": {
++      "version": "0.1.27",
++      "resolved": "https://registry.npmjs.org/regexp-tree/-/regexp-tree-0.1.27.tgz",
++      "integrity": "sha512-iETxpjK6YoRWJG5o6hXLwvjYAoW+FEZn9os0PD/b6AP6xQwsa/Y7lCVgIixBbUPMfhu+i2LtdeAqVTgGlQarfA==",
++      "dev": true,
++      "license": "MIT",
++      "bin": {
++        "regexp-tree": "bin/regexp-tree"
++      }
++    },
++    "node_modules/repeat-string": {
++      "version": "1.6.1",
++      "resolved": "https://registry.npmjs.org/repeat-string/-/repeat-string-1.6.1.tgz",
++      "integrity": "sha512-PV0dzCYDNfRi1jCDbJzpW7jNNDRuCOG/jI5ctQcGKt/clZD+YcPS3yIlWuTJMmESC8aevCFmWJy5wjAFgNqN6w==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10"
++      }
++    },
+     "node_modules/require-directory": {
+       "version": "2.1.1",
+       "resolved": "https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz",
+@@ -4894,6 +6063,13 @@
+         "node": ">=v12.22.7"
+       }
+     },
++    "node_modules/seed-random": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/seed-random/-/seed-random-2.2.0.tgz",
++      "integrity": "sha512-34EQV6AAHQGhoc0tn/96a9Fsi6v2xdqe/dMUwljGRaFOzR3EgRmECvD0O8vi8X+/uQ50LGHfkNu/Eue5TPKZkQ==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/semver": {
+       "version": "7.8.5",
+       "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+@@ -5112,6 +6288,42 @@
+         "memory-pager": "^1.0.2"
+       }
+     },
++    "node_modules/spdx-correct": {
++      "version": "3.2.0",
++      "resolved": "https://registry.npmjs.org/spdx-correct/-/spdx-correct-3.2.0.tgz",
++      "integrity": "sha512-kN9dJbvnySHULIluDHy32WHRUu3Og7B9sbY7tsFLctQkIqnMh3hErYgdMjTYuqmcXX+lK5T1lnUt3G7zNswmZA==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "spdx-expression-parse": "^3.0.0",
++        "spdx-license-ids": "^3.0.0"
++      }
++    },
++    "node_modules/spdx-exceptions": {
++      "version": "2.5.0",
++      "resolved": "https://registry.npmjs.org/spdx-exceptions/-/spdx-exceptions-2.5.0.tgz",
++      "integrity": "sha512-PiU42r+xO4UbUS1buo3LPJkjlO7430Xn5SVAhdpzzsPHsjbYVflnnFdATgabnLude+Cqu25p6N+g2lw/PFsa4w==",
++      "dev": true,
++      "license": "CC-BY-3.0"
++    },
++    "node_modules/spdx-expression-parse": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/spdx-expression-parse/-/spdx-expression-parse-3.0.1.tgz",
++      "integrity": "sha512-cbqHunsQWnJNE6KhVSMsMeH5H/L9EpymbzqTQ3uLwNCLZ1Q481oWaofqH7nO6V07xlXwY6PhQdQ2IedWx/ZK4Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "spdx-exceptions": "^2.1.0",
++        "spdx-license-ids": "^3.0.0"
++      }
++    },
++    "node_modules/spdx-license-ids": {
++      "version": "3.0.24",
++      "resolved": "https://registry.npmjs.org/spdx-license-ids/-/spdx-license-ids-3.0.24.tgz",
++      "integrity": "sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==",
++      "dev": true,
++      "license": "CC0-1.0"
++    },
+     "node_modules/sprintf-js": {
+       "version": "1.0.3",
+       "resolved": "https://registry.npmjs.org/sprintf-js/-/sprintf-js-1.0.3.tgz",
+@@ -5147,6 +6359,13 @@
+         "node": ">=10"
+       }
+     },
++    "node_modules/stackframe": {
++      "version": "1.3.4",
++      "resolved": "https://registry.npmjs.org/stackframe/-/stackframe-1.3.4.tgz",
++      "integrity": "sha512-oeVtt7eWQS+Na6F//S4kJ2K2VbRlS9D43mAlMyVpVWovy9o+jfgH8O9agzANzaiLjclA0oYzUXEM4PurhSUChw==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/statuses": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/statuses/-/statuses-2.0.2.tgz",
+@@ -5164,6 +6383,16 @@
+         "node": ">=10.0.0"
+       }
+     },
++    "node_modules/string-argv": {
++      "version": "0.3.1",
++      "resolved": "https://registry.npmjs.org/string-argv/-/string-argv-0.3.1.tgz",
++      "integrity": "sha512-a1uQGz7IyVy9YwhqjZIZu1c8JO8dNIe20xBmSS6qu9kv++k3JGzCVmprbNN5Kn+BgzD5E7YYwg1CcjuJMRNsvg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.6.19"
++      }
++    },
+     "node_modules/string-length": {
+       "version": "4.0.2",
+       "resolved": "https://registry.npmjs.org/string-length/-/string-length-4.0.2.tgz",
+@@ -5193,6 +6422,22 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/string-width-cjs": {
++      "name": "string-width",
++      "version": "4.2.3",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
++      "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^8.0.0",
++        "is-fullwidth-code-point": "^3.0.0",
++        "strip-ansi": "^6.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/strip-ansi": {
+       "version": "6.0.1",
+       "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
+@@ -5206,6 +6451,20 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/strip-ansi-cjs": {
++      "name": "strip-ansi",
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/strip-bom": {
+       "version": "4.0.0",
+       "resolved": "https://registry.npmjs.org/strip-bom/-/strip-bom-4.0.0.tgz",
+@@ -5287,6 +6546,36 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/thenify": {
++      "version": "3.3.1",
++      "resolved": "https://registry.npmjs.org/thenify/-/thenify-3.3.1.tgz",
++      "integrity": "sha512-RVZSIV5IG10Hk3enotrhvz0T9em6cyHBLkH/YAZuKqd8hRkKhSfCGIcP2KUY0EPxndzANBmNllzWPwak+bheSw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "any-promise": "^1.0.0"
++      }
++    },
++    "node_modules/thenify-all": {
++      "version": "1.6.0",
++      "resolved": "https://registry.npmjs.org/thenify-all/-/thenify-all-1.6.0.tgz",
++      "integrity": "sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "thenify": ">= 3.1.0 < 4"
++      },
++      "engines": {
++        "node": ">=0.8"
++      }
++    },
++    "node_modules/tiny-case": {
++      "version": "1.0.3",
++      "resolved": "https://registry.npmjs.org/tiny-case/-/tiny-case-1.0.3.tgz",
++      "integrity": "sha512-Eet/eeMhkO6TX8mnUteS9zgPbUMQa4I6Kkp5ORiBD5476/m+PIRiumP5tmh5ioJpH7k51Kehawy2UDfsnxxY8Q==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/tmpl": {
+       "version": "1.0.5",
+       "resolved": "https://registry.npmjs.org/tmpl/-/tmpl-1.0.5.tgz",
+@@ -5316,6 +6605,13 @@
+         "node": ">=0.6"
+       }
+     },
++    "node_modules/toposort": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/toposort/-/toposort-2.0.2.tgz",
++      "integrity": "sha512-0a5EOkAUp8D4moMi2W8ZF8jcga7BgZd91O/yabJCFY8az+XSzeGyTKs0Aoo897iV1Nj6guFq8orWDS96z91oGg==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/tough-cookie": {
+       "version": "4.1.4",
+       "resolved": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-4.1.4.tgz",
+@@ -5344,6 +6640,23 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/ts-dedent": {
++      "version": "2.3.0",
++      "resolved": "https://registry.npmjs.org/ts-dedent/-/ts-dedent-2.3.0.tgz",
++      "integrity": "sha512-JfJeIHke7y2egdGGgRAvpCwYFUsHlM2gPcrVOxFkznt/4uzQ7HFmvE63iFHVLBJNDuyDOQgijDK/tXH/f6Msjg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6.10"
++      }
++    },
++    "node_modules/tslib": {
++      "version": "2.9.1",
++      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
++      "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
++      "dev": true,
++      "license": "0BSD"
++    },
+     "node_modules/type-detect": {
+       "version": "4.0.8",
+       "resolved": "https://registry.npmjs.org/type-detect/-/type-detect-4.0.8.tgz",
+@@ -5391,6 +6704,19 @@
+       "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
+       "license": "MIT"
+     },
++    "node_modules/unicorn-magic": {
++      "version": "0.1.0",
++      "resolved": "https://registry.npmjs.org/unicorn-magic/-/unicorn-magic-0.1.0.tgz",
++      "integrity": "sha512-lRfVq8fE8gz6QMBuDM6a+LO3IAzTi05H6gCVaUpir2E1Rwpo4ZUog45KpNXKC/Mn3Yb9UDuHumeFTo9iV/D9FQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/universalify": {
+       "version": "0.2.0",
+       "resolved": "https://registry.npmjs.org/universalify/-/universalify-0.2.0.tgz",
+@@ -5441,6 +6767,16 @@
+         "browserslist": ">= 4.21.0"
+       }
+     },
++    "node_modules/upper-case-first": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/upper-case-first/-/upper-case-first-2.0.2.tgz",
++      "integrity": "sha512-514ppYHBaKwfJRK/pNC6c/OxfGa0obSnAl106u97Ed0I625Nin96KAjttZF6ZL3e1XLtphxnqrOi9iWgm+u+bg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "tslib": "^2.0.3"
++      }
++    },
+     "node_modules/url-parse": {
+       "version": "1.5.10",
+       "resolved": "https://registry.npmjs.org/url-parse/-/url-parse-1.5.10.tgz",
+@@ -5452,6 +6788,27 @@
+         "requires-port": "^1.0.0"
+       }
+     },
++    "node_modules/util-arity": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/util-arity/-/util-arity-1.1.0.tgz",
++      "integrity": "sha512-kkyIsXKwemfSy8ZEoaIz06ApApnWsk5hQO0vLjZS6UkBiGiW++Jsyb8vSBoc0WKlffGoGs5yYy/j5pp8zckrFA==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/uuid": {
++      "version": "11.0.5",
++      "resolved": "https://registry.npmjs.org/uuid/-/uuid-11.0.5.tgz",
++      "integrity": "sha512-508e6IcKLrhxKdBbcA2b4KQZlLVp2+J5UwQ6F7Drckkc5N9ZJwFa4TgWtsww9UG8fGHbm6gbV19TdM5pQ4GaIA==",
++      "dev": true,
++      "funding": [
++        "https://github.com/sponsors/broofa",
++        "https://github.com/sponsors/ctavan"
++      ],
++      "license": "MIT",
++      "bin": {
++        "uuid": "dist/esm/bin/uuid"
++      }
++    },
+     "node_modules/v8-to-istanbul": {
+       "version": "9.3.0",
+       "resolved": "https://registry.npmjs.org/v8-to-istanbul/-/v8-to-istanbul-9.3.0.tgz",
+@@ -5467,6 +6824,17 @@
+         "node": ">=10.12.0"
+       }
+     },
++    "node_modules/validate-npm-package-license": {
++      "version": "3.0.4",
++      "resolved": "https://registry.npmjs.org/validate-npm-package-license/-/validate-npm-package-license-3.0.4.tgz",
++      "integrity": "sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "spdx-correct": "^3.0.0",
++        "spdx-expression-parse": "^3.0.0"
++      }
++    },
+     "node_modules/vary": {
+       "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/vary/-/vary-1.1.2.tgz",
+@@ -5592,6 +6960,25 @@
+         "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
+       }
+     },
++    "node_modules/wrap-ansi-cjs": {
++      "name": "wrap-ansi",
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz",
++      "integrity": "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^4.0.0",
++        "string-width": "^4.1.0",
++        "strip-ansi": "^6.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
+     "node_modules/wrappy": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz",
+@@ -5644,6 +7031,16 @@
+         "node": ">=12"
+       }
+     },
++    "node_modules/xmlbuilder": {
++      "version": "15.1.1",
++      "resolved": "https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-15.1.1.tgz",
++      "integrity": "sha512-yMqGBqtXyeN1e3TGYvgNgDVZ3j84W4cwkOXQswghol6APgZWaff9lnbvN7MHYJOiXsvGPXtjTYJEiC9J2wv9Eg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8.0"
++      }
++    },
+     "node_modules/xmlchars": {
+       "version": "2.2.0",
+       "resolved": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+@@ -5668,6 +7065,22 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/yaml": {
++      "version": "2.9.1",
++      "resolved": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
++      "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
++      "dev": true,
++      "license": "ISC",
++      "bin": {
++        "yaml": "bin.mjs"
++      },
++      "engines": {
++        "node": ">= 14.6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/eemeli"
++      }
++    },
+     "node_modules/yargs": {
+       "version": "17.7.3",
+       "resolved": "https://registry.npmjs.org/yargs/-/yargs-17.7.3.tgz",
+@@ -5709,6 +7122,32 @@
+       "funding": {
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
++    },
++    "node_modules/yup": {
++      "version": "1.6.1",
++      "resolved": "https://registry.npmjs.org/yup/-/yup-1.6.1.tgz",
++      "integrity": "sha512-JED8pB50qbA4FOkDol0bYF/p60qSEDQqBD0/qeIrUCG1KbPBIQ776fCUNb9ldbPcSTxA69g/47XTo4TqWiuXOA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "property-expr": "^2.0.5",
++        "tiny-case": "^1.0.3",
++        "toposort": "^2.0.2",
++        "type-fest": "^2.19.0"
++      }
++    },
++    "node_modules/yup/node_modules/type-fest": {
++      "version": "2.19.0",
++      "resolved": "https://registry.npmjs.org/type-fest/-/type-fest-2.19.0.tgz",
++      "integrity": "sha512-RAH822pAdBgcNMAfWnCBU3CFZcfZ/i1eZjwFU/dsLKumyuuP3niueg2UAukXYF0E2AAoc82ZSSf9J0WQBinzHA==",
++      "dev": true,
++      "license": "(MIT OR CC0-1.0)",
++      "engines": {
++        "node": ">=12.20"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
+     }
+   }
+ }
+diff --git a/package.json b/package.json
+index d5331bb..6eaa905 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,8 @@
+     "start": "node server.js",
+     "testar-mysql": "node backend/scripts/teste-mysql.js",
+     "test": "jest",
+-    "test:coverage": "jest --coverage"
++    "test:coverage": "jest --coverage",
++    "test:bdd": "cucumber-js"
+   },
+   "repository": {
+     "type": "git",
+@@ -33,6 +34,8 @@
+     "mysql2": "^3.24.6"
+   },
+   "devDependencies": {
++    "@cucumber/cucumber": "^11.3.0",
++    "@cucumber/pretty-formatter": "^1.0.1",
+     "jest": "^29.7.0",
+     "jest-environment-jsdom": "^29.7.0"
+   },
+diff --git a/tests/bdd/features/acesso.feature b/tests/bdd/features/acesso.feature
+new file mode 100644
+index 0000000..5b7fbe0
+--- /dev/null
++++ b/tests/bdd/features/acesso.feature
+@@ -0,0 +1,27 @@
++# language: pt
++@US01 @US24
++Funcionalidade: Acesso à área protegida conforme o perfil e a homologação
++  Como AACD
++  Quero que só voluntários ativos e aprovados entrem na área do voluntário
++  Para controlar quem recebe pedidos e arquivos de fabricação (regras RT02 e RT03)
++
++  Esquema do Cenário: Voluntário conforme a situação da homologação
++    Dado um usuário "Voluntario" ativo com homologação "<homologacao>"
++    Quando ele tenta acessar a área "voluntario"
++    Então o resultado deve ser "<resultado>"
++
++    Exemplos:
++      | homologacao | resultado              |
++      | Aprovado    | acesso liberado        |
++      | Pendente    | bloqueado: pendente    |
++      | Reprovado   | bloqueado: homologacao |
++
++  Cenário: Funcionário não entra na área do voluntário
++    Dado um usuário "Funcionario AACD" ativo
++    Quando ele tenta acessar a área "voluntario"
++    Então o resultado deve ser "bloqueado: perfil"
++
++  Cenário: Conta inativa não entra mesmo aprovada
++    Dado um usuário "Voluntario" inativo com homologação "Aprovado"
++    Quando ele tenta acessar a área "voluntario"
++    Então o resultado deve ser "bloqueado: inativo"
+diff --git a/tests/bdd/features/matchmaking.feature b/tests/bdd/features/matchmaking.feature
+new file mode 100644
+index 0000000..fb072a8
+--- /dev/null
++++ b/tests/bdd/features/matchmaking.feature
+@@ -0,0 +1,49 @@
++# language: pt
++@US09 @US25
++Funcionalidade: Compatibilidade entre demanda e impressora (matchmaking)
++  Como funcionário da AACD
++  Quero saber quais impressoras atendem a uma demanda e em que ordem
++  Para convidar o voluntário mais adequado
++
++  Contexto:
++    Dada uma impressora FDM disponível com bico de 0,4 mm, volume de 220 x 220 x 250 mm e filamentos "PLA, PETG"
++
++  Cenário: Impressora que atende material, volume e bico
++    Dada uma demanda em "PETG" com bico de 0,4 mm e peça de 120 x 90 x 60 mm
++    Quando o sistema avalia a compatibilidade
++    Então a impressora deve ser considerada compatível
++    E deve somar 3 pontos técnicos
++
++  Cenário: Material não suportado pela impressora
++    Dada uma demanda em "TPU" com bico de 0,4 mm e peça de 120 x 90 x 60 mm
++    Quando o sistema avalia a compatibilidade
++    Então a impressora não deve ser considerada compatível
++    E o motivo "Material exigido não consta entre os compatíveis." deve ser informado
++
++  Cenário: Peça maior que o volume de impressão
++    Dada uma demanda em "PETG" com bico de 0,4 mm e peça de 120 x 90 x 300 mm
++    Quando o sistema avalia a compatibilidade
++    Então a impressora não deve ser considerada compatível
++    E o motivo "Peça excede o volume de impressão na orientação cadastrada." deve ser informado
++
++  Esquema do Cenário: Pontuação total pela distância até a unidade de entrega
++    Dada uma demanda em "PETG" com bico de 0,4 mm e peça de 120 x 90 x 60 mm
++    E o trajeto da impressora até a unidade de entrega é de <km> km
++    Quando o sistema avalia a compatibilidade
++    Então a impressora deve somar <pontos> pontos no total
++
++    Exemplos:
++      | km   | pontos |
++      | 8,4  | 8      |
++      | 19,7 | 7      |
++      | 50   | 6      |
++      | 180  | 4      |
++
++  Cenário: Classificação das impressoras candidatas
++    Dadas as candidatas
++      | id | nome | compativel | pontos | distanciaKm |
++      | b  | B    | sim        | 7      | 19,7        |
++      | c  | C    | não        | 0      |             |
++      | a  | A    | sim        | 7      | 8,4         |
++    Quando o sistema ordena as candidatas
++    Então a ordem deve ser "A, B, C"
+diff --git a/tests/bdd/steps/acesso.steps.js b/tests/bdd/steps/acesso.steps.js
+new file mode 100644
+index 0000000..58185b4
+--- /dev/null
++++ b/tests/bdd/steps/acesso.steps.js
+@@ -0,0 +1,31 @@
++const { Given, When, Then } = require('@cucumber/cucumber');
++const assert = require('node:assert/strict');
++const { verificarAcesso } = require('../../../backend/services/acesso-conta');
++
++function criarUsuario(tipo, ativo, homologacao) {
++  const voluntario = tipo === 'Voluntario';
++  return {
++    tipo_usuario: tipo,
++    status: ativo ? 'Ativo' : 'Inativo',
++    id_voluntario: voluntario ? 1 : null,
++    id_funcionario: voluntario ? null : 1,
++    status_homologacao: voluntario ? homologacao : null
++  };
++}
++
++Given(/^um usuário "([^"]+)" (ativo|inativo) com homologação "([^"]+)"$/, function (tipo, situacao, homologacao) {
++  this.usuario = criarUsuario(tipo, situacao === 'ativo', homologacao);
++});
++
++Given(/^um usuário "([^"]+)" ativo$/, function (tipo) {
++  this.usuario = criarUsuario(tipo, true, null);
++});
++
++When(/^ele tenta acessar a área "([^"]+)"$/, function (perfil) {
++  const bloqueio = verificarAcesso(this.usuario, perfil);
++  this.resultado = bloqueio === null ? 'acesso liberado' : `bloqueado: ${bloqueio}`;
++});
++
++Then(/^o resultado deve ser "([^"]+)"$/, function (esperado) {
++  assert.equal(this.resultado, esperado);
++});
+diff --git a/tests/bdd/steps/matchmaking.steps.js b/tests/bdd/steps/matchmaking.steps.js
+new file mode 100644
+index 0000000..bae0331
+--- /dev/null
++++ b/tests/bdd/steps/matchmaking.steps.js
+@@ -0,0 +1,75 @@
++const { Given, When, Then } = require('@cucumber/cucumber');
++const assert = require('node:assert/strict');
++const { avaliar, pontosDistancia, ordenar } = require('../../../backend/services/compatibilidade');
++
++// Números escritos no padrão brasileiro (0,4 / 19,7).
++const num = (texto) => Number(String(texto).replace(',', '.'));
++
++Given(/^uma impressora FDM disponível com bico de ([\d,]+) mm, volume de (\d+) x (\d+) x (\d+) mm e filamentos "([^"]+)"$/,
++  function (bico, largura, profundidade, altura, filamentos) {
++    this.impressora = {
++      tecnologia_da_impressora: 'FDM',
++      status: 'Disponível',
++      diametro_bico_mm: num(bico),
++      volume_impressao: { largura_mm: num(largura), profundidade_mm: num(profundidade), altura_mm: num(altura) },
++      filamentos_compativeis: filamentos.split(',').map((f) => f.trim())
++    };
++  });
++
++Given(/^uma demanda em "([^"]+)" com bico de ([\d,]+) mm e peça de (\d+) x (\d+) x (\d+) mm$/,
++  function (material, bico, largura, profundidade, altura) {
++    this.demanda = {
++      tipo_filamento: material,
++      diametro_bico: num(bico),
++      largura_necessaria: num(largura),
++      profundidade_necessaria: num(profundidade),
++      altura_necessaria: num(altura)
++    };
++  });
++
++Given(/^o trajeto da impressora até a unidade de entrega é de ([\d,]+) km$/, function (km) {
++  this.distanciaKm = num(km);
++});
++
++When('o sistema avalia a compatibilidade', function () {
++  this.resultado = avaliar(this.demanda, this.impressora);
++});
++
++Then('a impressora deve ser considerada compatível', function () {
++  assert.equal(this.resultado.compativel, true, this.resultado.motivos.join(' '));
++});
++
++Then('a impressora não deve ser considerada compatível', function () {
++  assert.equal(this.resultado.compativel, false);
++});
++
++Then(/^deve somar (\d+) pontos técnicos$/, function (pontos) {
++  assert.equal(this.resultado.pontosTecnicos, Number(pontos));
++});
++
++Then(/^o motivo "([^"]+)" deve ser informado$/, function (motivo) {
++  assert.ok(this.resultado.motivos.includes(motivo), `Motivos: ${this.resultado.motivos.join(' | ')}`);
++});
++
++Then(/^a impressora deve somar (\d+) pontos no total$/, function (pontos) {
++  const total = this.resultado.pontosTecnicos + pontosDistancia(this.distanciaKm);
++  assert.equal(total, Number(pontos));
++});
++
++Given('as candidatas', function (tabela) {
++  this.candidatas = tabela.hashes().map((l) => ({
++    id: l.id,
++    nome: l.nome,
++    compativel: l.compativel === 'sim',
++    pontos: Number(l.pontos),
++    distanciaKm: l.distanciaKm ? num(l.distanciaKm) : null
++  }));
++});
++
++When('o sistema ordena as candidatas', function () {
++  this.candidatas.sort(ordenar);
++});
++
++Then(/^a ordem deve ser "([^"]+)"$/, function (ordem) {
++  assert.equal(this.candidatas.map((c) => c.nome).join(', '), ordem);
++});
+diff --git a/tests/frontend/arquivo-modelo.test.js b/tests/frontend/arquivo-modelo.test.js
+new file mode 100644
+index 0000000..19a0949
+--- /dev/null
++++ b/tests/frontend/arquivo-modelo.test.js
+@@ -0,0 +1,24 @@
++/**
++ * @jest-environment jsdom
++ */
++// US13 — o arquivo baixado deve manter a extensão do modelo cadastrado.
++require('../../frontend/js/utilitarios.js');
++const { util } = window.AACD;
++
++describe('nomeArquivoModelo (US13)', () => {
++  test('usa a extensão indicada pelo tipo do arquivo recebido', () => {
++    expect(util.nomeArquivoModelo(12, 'model/stl')).toBe('pedido-12-arquivo-3d.stl');
++    expect(util.nomeArquivoModelo(12, 'model/obj')).toBe('pedido-12-arquivo-3d.obj');
++    expect(util.nomeArquivoModelo(7, 'model/3mf')).toBe('pedido-7-arquivo-3d.3mf');
++  });
++
++  test('ignora maiúsculas e parâmetros do tipo', () => {
++    expect(util.nomeArquivoModelo(3, 'MODEL/STL; charset=binary')).toBe('pedido-3-arquivo-3d.stl');
++  });
++
++  test('tipo ausente ou desconhecido mantém .3mf', () => {
++    expect(util.nomeArquivoModelo(5, '')).toBe('pedido-5-arquivo-3d.3mf');
++    expect(util.nomeArquivoModelo(5, undefined)).toBe('pedido-5-arquivo-3d.3mf');
++    expect(util.nomeArquivoModelo(5, 'application/octet-stream')).toBe('pedido-5-arquivo-3d.3mf');
++  });
++});
