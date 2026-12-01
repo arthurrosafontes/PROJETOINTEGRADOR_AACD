@@ -48,8 +48,6 @@ const classeStatus = {
     });
   }
 
-<<<<<<< HEAD
-=======
 
   const { tabelaEtapa } = AACD.util;
 
@@ -77,22 +75,15 @@ const classeStatus = {
     </section>`;
   }
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   function renderizar() {
     const itens = filtrar();
     el.lista.innerHTML = itens.map(p => {
       const id = escapar(p.id);
       // "Aceitar" e "Recusar" só aparecem nos pedidos pendentes
       return `
-<<<<<<< HEAD
-      <li class="cartao-item cartao-item--tres cartao-item--grande" data-id="${id}">
-        <article aria-labelledby="pa-titulo-${id}">
-          <h2 class="cartao-item__titulo" id="pa-titulo-${id}">Pedido #${id}</h2>
-=======
       <li class="card cartao-item cartao-item--tres cartao-item--grande" data-id="${id}">
         <article aria-labelledby="pa-titulo-${id}">
           <h2 class="cartao-item__titulo" id="pa-titulo-${id}">Pedido #${id} · Demanda #${escapar(p.demandaId)}</h2>
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
           <p class="cartao-item__subtitulo">${escapar(p.produto)} · ${escapar(p.categoria)}</p>
         </article>
         <p class="cartao-item__lateral">
@@ -104,14 +95,6 @@ const classeStatus = {
       : formatarData(p.aceito_em)}
   </time>
 </span>
-<<<<<<< HEAD
-          <span class="selo selo--${classeStatus[p.status] || ""}">${escapar(p.status)}</span>
-        </p>
-        <div class="cartao-item__acoes">
-        ${p.status === "Aceito" ? `
-  <button type="button"
-          class="botao botao--primario"
-=======
           <span class="badge rounded-pill selo selo--${classeStatus[p.status] || ""}">${escapar(p.status)}</span>
         </p>
         <div class="cartao-item__acoes">
@@ -120,50 +103,10 @@ const classeStatus = {
         ${p.status === "Aceito" && !AACD.material.bloqueado(p) ? `
   <button type="button"
           class="btn btn-primary botao botao--primario"
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
           data-acao="iniciar-producao">
     Iniciar produção
   </button>
 ` : ""}
-<<<<<<< HEAD
-          <button type="button" class="botao botao--secundario" data-acao="detalhes"
-                  aria-expanded="false" aria-controls="pa-extra-${id}">Ver detalhes</button>
-        </div>
-        <div class="cartao-item__extra" id="pa-extra-${id}" hidden>
-          ${listaDescricao([
-            ["Produto:", escapar(p.produto)],
-            ["Categoria:", escapar(p.categoria)],
-            ["Material:", escapar(p.material)],
-            ["Quantidade:", escapar(p.quantidade)],
-            ["Impressora:", escapar(p.impressora)],
-            ["Início da produção:",
-  p.dataInicioUTC
-    ? formatarDataHora(p.dataInicioUTC)
-    : "Produção ainda não iniciada"
-],
-["Prazo:", `<time datetime="${escapar(p.prazo)}">${formatarData(p.prazo)}</time>`],
-["Descrição:", escapar(p.descricao || "Não informada")],
-["Largura:", `${escapar(p.largura ?? "Não informada")} mm`],
-["Profundidade:", `${escapar(p.profundidade ?? "Não informada")} mm`],
-["Altura:", `${escapar(p.altura ?? "Não informada")} mm`],
-["Diâmetro do bico:", `${escapar(p.diametroBico ?? "Não informado")} mm`],
-["Tempo estimado:", `${escapar(p.tempoHoras ?? "Não informado")} horas`],
-["Altura da camada:", `${escapar(p.alturaCamada ?? "Não informada")} mm`],
-["Preenchimento:", `${escapar(p.infill ?? "Não informado")}%`],
-["Necessita suporte:", p.necessitaSuporte ? "Sim" : "Não"],
-["Orientações de impressão:", escapar(p.orientacoes || "Não informadas")],
-["Observações:", escapar(p.obs)],
-["Arquivo 3D:", p.possuiArquivo3d
-  ? `<button type="button"
-             class="botao botao--primario"
-             data-acao="baixar-arquivo"
-             data-id="${id}">
-       Baixar arquivo 3D
-     </button>`
-  : "Arquivo ainda não disponibilizado pela AACD."
-]
-          ])}
-=======
           <button type="button" class="btn btn-outline-primary botao botao--secundario" data-acao="detalhes"
                   aria-expanded="false" aria-controls="pa-extra-${id}">Ver detalhes</button>
         </div>
@@ -210,7 +153,6 @@ const classeStatus = {
             </section>
           </div>
           ${etapasPedido(p)}
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
         </div>
       </li>`;
     }).join("");
@@ -230,13 +172,10 @@ const classeStatus = {
   AACD.telas["tela-pedidos-aceitos"] = {
     iniciar() {
       el.lista = $("pa-lista");
-<<<<<<< HEAD
-=======
       document.addEventListener("material-atualizado", async () => {
         if ($("tela-pedidos-aceitos").hidden) return;
         try { pedidos = await AACD.api.listarPedidos(); renderizar(); } catch (e) { mostrarToast(e.message, true); }
       });
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
       el.busca = $("pa-busca");
       el.abas = $("pa-abas");
       el.vazio = $("pa-vazio");
@@ -251,8 +190,6 @@ el.lista.addEventListener("click", async e => {
   const botao = e.target.closest("button[data-acao]");
   if (!botao) return;
 
-<<<<<<< HEAD
-=======
   if (botao.dataset.acao === "envio") {
     const pedido = pedidos.find(p => String(p.id) === botao.closest(".cartao-item").dataset.id);
     if (pedido && await AACD.envio.abrir(pedido)) {
@@ -276,7 +213,6 @@ el.lista.addEventListener("click", async e => {
     return;
   }
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   if (botao.dataset.acao === "detalhes") {
     alternarDetalhes(botao, "Ver detalhes");
     return;
@@ -326,11 +262,19 @@ el.lista.addEventListener("click", async e => {
 
     },
 
-    async aoEntrar() {
+    async aoEntrar([id], rota) {
       try {
-        pedidos = await AACD.api.listarPedidos();
+        const novosPedidos = await AACD.api.listarPedidos();
+        if (location.hash !== "#" + rota) return;
+        pedidos = novosPedidos;
+        if (id) {
+          el.busca.value = "";
+          statusSelecionado = "todos";
+        }
         renderizar();
+        if (id) AACD.util.abrirCartaoDoAviso(el.lista, id);
       } catch {
+        if (location.hash !== "#" + rota) return;
         pedidos = [];
         el.lista.innerHTML = "";
         atualizarContadores();

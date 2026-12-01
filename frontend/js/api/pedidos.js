@@ -58,17 +58,22 @@
         throw new Error(dados.erro || "Não foi possível baixar o arquivo 3D.");
       }
 
+      const disposicao = resposta.headers.get("Content-Disposition") || "";
+      const nome = /(?:^|;)\s*filename\s*=\s*(?:"([^"]+)"|([^;\s]+))/i.exec(disposicao);
+      const nomeArquivo = nome?.[1] || nome?.[2] || "";
+      if (!/^[a-z0-9_-]+\.(stl|obj|3mf)$/i.test(nomeArquivo)) {
+        throw new Error("O servidor não informou um nome válido para o arquivo 3D.");
+      }
+
       const arquivo = await resposta.blob();
       const url = URL.createObjectURL(arquivo);
-
       const link = document.createElement("a");
       link.href = url;
-      link.download = `pedido-${id}-arquivo-3d.3mf`;
+      link.download = nomeArquivo;
 
       document.body.appendChild(link);
       link.click();
       link.remove();
-
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
   });

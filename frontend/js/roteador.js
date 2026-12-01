@@ -65,28 +65,14 @@ async function verificarAutenticacao() {
   }
 
   // ===== Barra de navegação =====
-<<<<<<< HEAD
-  function fecharSubmenus(exceto = null) {
-    barra.querySelectorAll('.menu__botao[aria-expanded="true"]').forEach(botao => {
-      if (botao === exceto) return;
-      botao.setAttribute("aria-expanded", "false");
-      $(botao.getAttribute("aria-controls")).hidden = true;
-=======
   function fecharSubmenus() {
     barra.querySelectorAll('[data-bs-toggle="dropdown"]').forEach(botao => {
       bootstrap.Dropdown.getInstance(botao)?.hide();
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     });
   }
 
   function fecharMenuCelular() {
-<<<<<<< HEAD
-    menu.classList.remove("aberto");
-    botaoMenu.setAttribute("aria-expanded", "false");
-    botaoMenu.querySelector(".visualmente-oculto").textContent = "Abrir menu principal";
-=======
     bootstrap.Collapse.getInstance(menu)?.hide();
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   function configurarBarra(area, caminho) {
@@ -117,44 +103,6 @@ async function verificarAutenticacao() {
   }
 
   function prepararBarra() {
-<<<<<<< HEAD
-    // Abre/fecha submenus (padrão "disclosure": botão + lista)
-    barra.addEventListener("click", (e) => {
-      const botao = e.target.closest(".menu__botao");
-      if (!botao) return;
-      e.stopPropagation();
-      const abrir = botao.getAttribute("aria-expanded") !== "true";
-      fecharSubmenus(botao);
-      botao.setAttribute("aria-expanded", String(abrir));
-      $(botao.getAttribute("aria-controls")).hidden = !abrir;
-    });
-
-    // Clique fora ou tecla Esc fecham os submenus
-    document.addEventListener("click", (e) => {
-      if (!barra.contains(e.target)) { fecharSubmenus(); fecharMenuCelular(); }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const aberto = barra.querySelector('.menu__botao[aria-expanded="true"]');
-      if (aberto) { fecharSubmenus(); aberto.focus(); }
-    });
-
-    // Menu do celular
-    botaoMenu.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const abrir = !menu.classList.contains("aberto");
-      menu.classList.toggle("aberto", abrir);
-      botaoMenu.setAttribute("aria-expanded", String(abrir));
-      botaoMenu.querySelector(".visualmente-oculto").textContent = abrir ? "Fechar menu principal" : "Abrir menu principal";
-    });
-
-    // Sair: encerra a sessão no servidor (se ele estiver no ar) e volta ao início
-    $("botao-sair").addEventListener("click", async () => {
-      try { await AACD.api.logout(); } catch { /* servidor fora do ar: sai mesmo assim */ }
-      sessao.limpar();
-      location.hash = "#/";
-    });
-=======
     // Bootstrap gerencia foco, Escape, clique fora e o estado expandido.
     const atualizarRotuloMenu = () => {
       botaoMenu.querySelector(".visualmente-oculto").textContent = menu.classList.contains("show")
@@ -162,7 +110,6 @@ async function verificarAutenticacao() {
     };
     menu.addEventListener("shown.bs.collapse", atualizarRotuloMenu);
     menu.addEventListener("hidden.bs.collapse", atualizarRotuloMenu);
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   // ===== Troca de tela =====
@@ -197,10 +144,7 @@ if (perfilNecessario === "auto") {
     : "voluntario";
 }
 
-<<<<<<< HEAD
-=======
 let usuarioAvisos;
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 if (!paginaPublica) {
   // Não exibe a página restrita durante a verificação
   telas.forEach(t => {
@@ -213,10 +157,7 @@ if (!paginaPublica) {
   if (navegacaoAtual !== numeroNavegacao) return;
 
   if (!usuario) {
-<<<<<<< HEAD
-=======
     AACD.notificacoes.sessao();
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     const rotaLogin = perfilNecessario === "funcionario"
       ? "#/funcionario/login"
       : "#/voluntario/login";
@@ -237,15 +178,10 @@ if (!paginaPublica) {
 
     return;
   }
-<<<<<<< HEAD
-}
-
-=======
   usuarioAvisos = usuario.id_usuario;
 }
 
     AACD.notificacoes.sessao(usuarioAvisos);
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     const mesmaTela = tela === telaAtual;
     parametros.trocaInterna = mesmaTela;
 
@@ -295,10 +231,7 @@ if (!paginaPublica) {
     if (titulo) titulo.focus();
   });
 
-<<<<<<< HEAD
-=======
   $("usuario-sair").addEventListener("click", AACD.util.sairDaConta);
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   prepararBarra();
   window.addEventListener("hashchange", navegar);
   navegar();

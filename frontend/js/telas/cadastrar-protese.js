@@ -92,11 +92,7 @@
       <section class="revisao__bloco" aria-label="${titulo}">
         <header>
           <h3>${titulo}</h3>
-<<<<<<< HEAD
-          <button type="button" data-ir="${etapa}">Editar<span class="visualmente-oculto"> ${titulo.toLowerCase()}</span></button>
-=======
           <button type="button" data-ir="${etapa}">Editar<span class="visually-hidden visualmente-oculto"> ${titulo.toLowerCase()}</span></button>
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
         </header>
         <dl>${pares.map(([r, v]) => `<dt>${r}</dt><dd>${v ? escapar(v) : "—"}</dd>`).join("")}</dl>
       </section>`;

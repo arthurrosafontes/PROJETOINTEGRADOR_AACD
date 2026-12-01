@@ -100,9 +100,6 @@
     }
   };
 
-<<<<<<< HEAD
-  // ===== ESQUECI A SENHA (serve para os dois perfis) =====
-=======
   // A recuperação é mantida na memória durante as três telas, sem dados no endereço ou no navegador.
   let recuperacao;
   let visitaRecuperacao = 0;
@@ -122,33 +119,11 @@
   }
 
   // ===== SOLICITAÇÃO DO CÓDIGO =====
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   AACD.telas["tela-esqueci-senha"] = {
     iniciar() {
       const form = $("form-esqueci-senha");
       const email = $("es-email");
       const erro = $("es-erro");
-<<<<<<< HEAD
-
-      email.addEventListener("input", () => erroCampo(email, erro, ""));
-
-      // O servidor ainda não tem a rota de envio de código.
-      $("es-reenviar").addEventListener("click", () => {
-        if (!erroCampo(email, erro, emailValido(email.value) ? "" : "Informe um e-mail válido.")) return email.focus();
-        mostrarToast("O envio de código ainda não está disponível no servidor.");
-      });
-
-      form.addEventListener("submit", (evento) => {
-        evento.preventDefault();
-        if (!erroCampo(email, erro, emailValido(email.value) ? "" : "Informe um e-mail válido.")) return email.focus();
-        form.reset();
-        location.hash = "#/mudar-senha";
-      });
-    },
-    // O link "voltar" leva ao login do perfil certo
-    aoEntrar(_parametros, rota) {
-      $("es-voltar").href = rota.startsWith("/funcionario") ? "#/funcionario/login" : "#/voluntario/login";
-=======
       const mensagem = $("es-mensagem");
 
       email.addEventListener("input", () => {
@@ -252,7 +227,6 @@
       visitaRecuperacao++;
       $("form-verificar-codigo").reset();
       erroCampo($("vc-codigo"), $("vc-erro"), "");
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     }
   };
 
@@ -264,26 +238,11 @@
       const confirmar = $("ms-confirmar");
       const erroSenha = $("ms-erro-senha");
       const erroConfirmar = $("ms-erro-confirmar");
-<<<<<<< HEAD
-=======
       const mensagem = $("ms-mensagem");
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 
       senha.addEventListener("input", () => erroCampo(senha, erroSenha, ""));
       confirmar.addEventListener("input", () => erroCampo(confirmar, erroConfirmar, ""));
 
-<<<<<<< HEAD
-      form.addEventListener("submit", (evento) => {
-        evento.preventDefault();
-        const okSenha = erroCampo(senha, erroSenha, senha.value.length >= 8 ? "" : "A senha precisa ter ao menos 8 caracteres.");
-        const okConfirmar = erroCampo(confirmar, erroConfirmar, confirmar.value === senha.value ? "" : "As senhas não coincidem.");
-        if (!okSenha) return senha.focus();
-        if (!okConfirmar) return confirmar.focus();
-        // O servidor ainda não tem a rota de troca de senha: por enquanto só volta ao início.
-        form.reset();
-        location.hash = "#/";
-      });
-=======
       form.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         if (!recuperacao?.autorizacao) return;
@@ -321,7 +280,6 @@
       $("form-mudar-senha").reset();
       erroCampo($("ms-senha"), $("ms-erro-senha"), "");
       erroCampo($("ms-confirmar"), $("ms-erro-confirmar"), "");
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     }
   };
 })();

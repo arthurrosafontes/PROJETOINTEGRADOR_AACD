@@ -3,15 +3,6 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/mysql');
-<<<<<<< HEAD
-
-// Fotos de perfil: uploads/fotos-perfil/<id_usuario>.jpg ou .png (uma por usuário)
-const PASTA_FOTOS = path.join(__dirname, '..', '..', 'uploads', 'fotos-perfil');
-fs.mkdirSync(PASTA_FOTOS, { recursive: true });
-
-const COOKIE_NAME = 'aacd_sessao';
-const normalizar = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-=======
 const exclusao = require('../services/exclusao-conta');
 const { verificarAcesso } = require('../services/acesso-conta');
 
@@ -20,7 +11,6 @@ const PASTA_FOTOS = exclusao.pastaPerfil;
 fs.mkdirSync(PASTA_FOTOS, { recursive: true });
 
 const COOKIE_NAME = 'aacd_sessao';
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 const cookieOptions = () => ({
   httpOnly: true,
   sameSite: 'lax',
@@ -53,23 +43,6 @@ async function login(req, res) {
     if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
       return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
     }
-<<<<<<< HEAD
-    const perfilBanco = normalizar(usuario.tipo_usuario);
-    const permitido = perfil === 'voluntario'
-      ? perfilBanco === 'voluntario' && usuario.id_voluntario != null
-      : perfilBanco === 'funcionario aacd' && usuario.id_funcionario != null;
-    if (!permitido) return res.status(403).json({ erro: 'Conta sem acesso a esta área.' });
-    if (normalizar(usuario.status) !== 'ativo') {
-      return res.status(403).json({ erro: 'Essa conta foi reprovada.' });
-    }
-    // Voluntário só entra depois que um funcionário aceitar o cadastro
-    if (perfil === 'voluntario' && normalizar(usuario.status_homologacao) !== 'aprovado') {
-      return res.status(403).json({
-        erro: normalizar(usuario.status_homologacao) === 'pendente'
-          ? 'Seu cadastro ainda está aguardando a aprovação da AACD.'
-          : 'Seu cadastro de voluntário não está ativo.'
-      });
-=======
     const bloqueio = verificarAcesso(usuario, perfil);
     if (bloqueio) {
       const mensagens = {
@@ -79,7 +52,6 @@ async function login(req, res) {
         homologacao: 'Seu cadastro de voluntário não está ativo.'
       };
       return res.status(403).json({ erro: mensagens[bloqueio] });
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     }
     const token = jwt.sign(
       { sub: String(usuario.id_usuario), perfil, id_voluntario: usuario.id_voluntario || null,
@@ -148,13 +120,6 @@ async function enviarFoto(req, res) {
   if (!extensao) return res.status(400).json({ erro: 'Envie uma imagem JPG ou PNG.' });
 
   try {
-<<<<<<< HEAD
-    const antiga = caminhoFoto(req.usuario.id_usuario);
-    if (antiga) await fs.promises.unlink(antiga);
-    await fs.promises.writeFile(path.join(PASTA_FOTOS, `${Number(req.usuario.id_usuario)}${extensao}`), bytes);
-    return res.json({ mensagem: 'Foto atualizada.' });
-  } catch (erro) {
-=======
     await exclusao.comContaAtiva(req.usuario.id_usuario, async () => {
       const antiga = caminhoFoto(req.usuario.id_usuario);
       if (antiga) await fs.promises.unlink(antiga);
@@ -163,15 +128,11 @@ async function enviarFoto(req, res) {
     return res.json({ mensagem: 'Foto atualizada.' });
   } catch (erro) {
     if (erro.code === 'CONTA_INATIVA') return res.status(401).json({ erro: 'A conta está inativa.' });
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     console.error('Erro ao salvar foto de perfil:', erro);
     return res.status(500).json({ erro: 'Não foi possível salvar a foto.' });
   }
 }
 
-<<<<<<< HEAD
-module.exports = { login, sair, perfil, verFoto, enviarFoto };
-=======
 async function excluirConta(req, res) {
   const senha = req.body?.senha;
   if (!req.is('application/json') || typeof senha !== 'string' || !senha || senha.length > 256) {
@@ -191,4 +152,3 @@ async function excluirConta(req, res) {
 }
 
 module.exports = { login, sair, perfil, verFoto, enviarFoto, excluirConta };
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17

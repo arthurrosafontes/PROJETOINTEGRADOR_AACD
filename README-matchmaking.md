@@ -8,7 +8,8 @@
 - Bico deve corresponder ao exigido. Ainda não existem campos de alternativas/tolerâncias aprovadas.
 - Informação técnica ausente não é considerada compatibilidade comprovada.
 - Equipamento compatível: 3 pontos técnicos (material, dimensões e bico).
-- Distância do trajeto de carro: até 10 km +5; até 25 +4; até 50 +3; até 100 +2; acima +1.
+- Distância até a unidade: até 10 km +5, até 25 +4, até 50 +3, até 100 +2, acima +1.
+- Se o endereço exato da impressora não for localizado, o Hub tenta o CEP com o OpenRouteService. Se o provedor só localizar a rua cadastrada, a tela identifica essa referência. A estimativa usa linha reta e pode ser menor que o trajeto de carro.
 - Ordenação: compatíveis primeiro, maior pontuação, menor distância, nome e ID.
 - Distância ausente: zero ponto de distância e indicação explícita de não calculada. Não significa distância zero ou incompatibilidade técnica. Classificação parcial nunca é apresentada como completa.
 - Não há atribuição automática. O voluntário confirma o aceite, inclusive a decisão de doar material.

@@ -3,6 +3,14 @@ const express = require('express');
 const { avaliar, pontosDistancia, ordenar, normalizar } = require('../services/compatibilidade');
 const { criarCliente } = require('../services/rotas-ors');
 const unidades = require('../config/unidades-aacd');
+
+function distanciaLinhaReta([lonA, latA], [lonB, latB]) {
+  const rad = graus => graus * Math.PI / 180;
+  const a = Math.sin(rad(latB - latA) / 2) ** 2 +
+    Math.cos(rad(latA)) * Math.cos(rad(latB)) * Math.sin(rad(lonB - lonA) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
 function criarRouter({ pool = require('../config/mysql'), Impressora = require('../models/FichaTecnicaImpressora'),
   auth = require('../middleware/autenticacao'), ors = criarCliente() } = {}) {
   const router=express.Router();
@@ -81,9 +89,25 @@ function criarRouter({ pool = require('../config/mysql'), Impressora = require('
             for(const candidato of candidatos.filter(c=>c.compativel)){
               if(Date.now()>limite){aviso='Cálculo de distância parcial. Consulte novamente para completar os trajetos.';break;}
               const e=candidato.endereco;
-              if(!e?.logradouro || !e.numero || !e.cidade || !e.estado){candidato.situacaoDistancia='Endereço incompleto';continue;}
-              const xy=await ors.coordenadas([e.logradouro,e.numero,e.cidade,e.estado,e.cep,'Brasil'].filter(Boolean).join(', '));
-              if(xy)localizados.push({candidato,xy});else candidato.situacaoDistancia='Endereço não localizado com precisão';
+              const completo = e?.logradouro && e.numero && e.cidade && e.estado;
+              const xy = completo
+                ? await ors.coordenadas([e.logradouro,e.numero,e.cidade,e.estado,e.cep,'Brasil'].filter(Boolean).join(', '))
+                : null;
+              if (xy) {
+                localizados.push({ candidato, xy });
+                continue;
+              }
+              const aproximacao = await ors.coordenadasPorCep(e);
+              if (!aproximacao) {
+                candidato.situacaoDistancia = completo ? 'Endereço e CEP não localizados' : 'Endereço incompleto e CEP não localizado';
+                continue;
+              }
+              candidato.distanciaKm = distanciaLinhaReta(aproximacao.xy, destino);
+              candidato.metodoDistancia = 'cep';
+              candidato.situacaoDistancia = aproximacao.referencia === 'CEP'
+                ? 'Distância aproximada pelo CEP' : 'Distância aproximada pela rua do CEP';
+              candidato.pontosDistancia = pontosDistancia(candidato.distanciaKm);
+              candidato.pontos += candidato.pontosDistancia;
             }
             for(let pos=0;pos<localizados.length;pos+=40){
               const lote=localizados.slice(pos,pos+40);
@@ -99,11 +123,14 @@ function criarRouter({ pool = require('../config/mysql'), Impressora = require('
       }
       const compativeis=candidatos.filter(c=>c.compativel);
       const completo=compativeis.length>0 && compativeis.every(c=>c.distanciaKm!==null);
-      if(!completo && !aviso && compativeis.length)aviso='Alguns trajetos não puderam ser calculados. A ordem por distância é parcial.';
+      if(!completo && !aviso && compativeis.length)aviso='Algumas distâncias não puderam ser calculadas. A classificação por distância é parcial.';
+      if(compativeis.some(c=>c.metodoDistancia==='cep')) {
+        aviso = [aviso, 'Estimativas pelo CEP ou pela rua são em linha reta. O trajeto de carro pode ser maior.'].filter(Boolean).join(' ');
+      }
       res.set('Cache-Control','no-store');
       return res.json({demandaId:id,unidade:unidade?{nome:unidade.nome,endereco:unidade.endereco}:null,aviso,
         classificacaoCompleta:completo,fonte:'© openrouteservice.org · © OpenStreetMap contributors',
-        regras:'Obrigatórios: voluntário ativo e aprovado, impressora FDM disponível, material, volume e bico. 3 pontos técnicos + distância: até 10 km = 5; até 25 = 4; até 50 = 3; até 100 = 2; acima = 1. Sem trajeto = 0 (não calculado).',
+        regras:'Obrigatórios: voluntário ativo e aprovado, impressora FDM disponível, material, volume e bico. 3 pontos técnicos + distância: até 10 km = 5; até 25 = 4; até 50 = 3; até 100 = 2; acima = 1. A distância pode ser estimada em linha reta pelo CEP. Sem distância = 0.',
         candidatos:candidatos.sort(ordenar).map(({endereco,...c})=>c)});
     }catch(erro){console.error('Falha no matchmaking:',erro.message);res.status(500).json({erro:'Não foi possível consultar a compatibilidade agora.'});}
   });

@@ -68,6 +68,7 @@ const fichaTecnicaImpressoraSchema = new mongoose.Schema({
             numero: { type: String, required: true, trim: true },
             cep: { type: String, required: true, trim: true },
             complemento: { type: String, required: false, trim: true, default: '' },
+            bairro: { type: String, trim: true },
             cidade: { type: String, required: false, trim: true },
             estado: { type: String, required: false, trim: true, uppercase: true }
         }

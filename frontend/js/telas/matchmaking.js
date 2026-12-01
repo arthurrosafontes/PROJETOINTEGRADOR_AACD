@@ -62,13 +62,14 @@ AACD.matchmaking = (() => {
   function card(c, indice, completo) {
     const apta = c.compativel;
     const distancia = typeof c.distanciaKm === 'number'
-      ? c.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km de carro'
+      ? c.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) +
+        (c.metodoDistancia === 'cep' ? ' km em linha reta · ' + c.situacaoDistancia : ' km de carro')
       : c.situacaoDistancia || 'Não calculada';
     const selo = apta ? (completo && indice === 0 ? '1ª na classificação' : 'Compatível') : 'Não atende';
     return `<li class="mm-card"><div class="mm-card-top"><div><h3>${escapar(c.nome)}</h3>
       <p class="mm-owner">Voluntário: ${escapar(c.voluntario || 'Não informado')}</p></div>
       <span class="mm-label ${apta ? '' : 'mm-label-neutral'}">${selo}</span></div>
-      ${apta ? `<div class="mm-metrics"><span>Trajeto até a unidade<strong>${escapar(distancia)}</strong></span>
+      ${apta ? `<div class="mm-metrics"><span>Distância até a unidade<strong>${escapar(distancia)}</strong></span>
         <span>Pontuação<strong>${escapar(c.pontos)} pontos${completo ? '' : ' · parcial'}</strong></span></div><button type="button" class="btn btn-outline-primary botao mt-3" data-convidar="${escapar(c.id)}">Convidar voluntário</button>`
         : `<ul class="mm-reasons">${(c.motivos || []).map(m => `<li>${escapar(motivosCurtos[m] || m)}</li>`).join('')}</ul>`}</li>`;
   }
@@ -94,9 +95,9 @@ AACD.matchmaking = (() => {
           : `<ul class="mm-list">${outras.map(c => card(c)).join('')}</ul>` : ''}
         <details><summary>Como funciona a classificação?</summary><div class="mm-rules">
           <p>Primeiro verificamos o material, o tamanho da peça, o bico e a disponibilidade da impressora. O voluntário precisa estar ativo e aprovado.</p>
-          <p>As compatíveis recebem 3 pontos técnicos e até 5 pela distância até a unidade da AACD. No empate, o menor trajeto vem primeiro.</p>
+          <p>As compatíveis recebem 3 pontos técnicos e até 5 pela distância até a unidade da AACD. No empate, a menor distância calculada vem primeiro.</p>
           <p>Distância: até 10 km, 5 pontos; até 25 km, 4; até 50 km, 3; até 100 km, 2; acima de 100 km, 1.</p>
-          <p class="mb-0">Sem trajeto calculado, não há pontos de distância e a classificação fica parcial. Nenhum pedido é aceito automaticamente.</p>
+          <p class="mb-0">Quando o endereço exato não é localizado, o Hub tenta estimar a distância em linha reta pelo CEP. Sem distância calculada, a classificação fica parcial. O voluntário decide se aceita o pedido.</p>
         </div></details>`;
       corpo.querySelectorAll("[data-convidar]").forEach(botao => {
         botao.addEventListener("click", async () => {

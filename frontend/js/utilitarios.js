@@ -66,21 +66,11 @@ function formatarDataHora(utc) {
   const digitos = (valor) => String(valor).replace(/\D/g, "");
 
   // ===== Aviso rápido (toast) =====
-<<<<<<< HEAD
-  let timerToast = null;
-=======
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   function mostrarToast(mensagem, erro = false) {
     const toast = $("toast");
     toast.textContent = mensagem;
     toast.classList.toggle("erro", erro);
-<<<<<<< HEAD
-    toast.classList.add("visivel");
-    clearTimeout(timerToast);
-    timerToast = setTimeout(() => toast.classList.remove("visivel"), 3000);
-=======
     bootstrap.Toast.getOrCreateInstance(toast, { delay: 3000 }).show();
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   // ===== Confirmação (substitui o window.confirm) =====
@@ -110,13 +100,23 @@ function formatarDataHora(utc) {
     botao.textContent = abrir ? "Fechar" : textoFechado;
   }
 
+  function abrirCartaoDoAviso(lista, id) {
+    if (!/^[1-9]\d*$/.test(id)) return;
+    const botao = lista.querySelector(`[data-id="${id}"] [data-acao="detalhes"]`);
+    if (!botao) {
+      mostrarToast("O item deste aviso ficou indisponível.", true);
+      return;
+    }
+    if (botao.getAttribute("aria-expanded") !== "true") botao.click();
+    botao.focus();
+    botao.scrollIntoView({ block: "center" });
+  }
+
   // Monta um <dl> a partir de pares [rótulo, valor] (valores já escapados)
   function listaDescricao(pares) {
     return `<dl>${pares.map(([rotulo, valor]) => `<dt>${rotulo}</dt><dd>${valor || "-"}</dd>`).join("")}</dl>`;
   }
 
-<<<<<<< HEAD
-=======
   // Recebe linhas com valores já escapados, assim como listaDescricao.
   function tabelaEtapa(titulo, linhas, vazio) {
     const corpo = linhas.map(([rotulo, valor]) =>
@@ -131,7 +131,6 @@ function formatarDataHora(utc) {
   const classeStatus = (status) => String(status || "").normalize("NFD")
     .replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, "-");
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   // ===== Armazenamento local seguro (pode falhar em aba anônima) =====
   const armazenamento = {
     ler(chave, area = localStorage) {
@@ -153,8 +152,6 @@ function formatarDataHora(utc) {
     limpar() { armazenamento.apagar("aacd_usuario", sessionStorage); }
   };
 
-<<<<<<< HEAD
-=======
   async function sairDaConta() {
     if (!(await confirmar("Deseja sair da sua conta neste navegador?", "Sair"))) return;
     try {
@@ -166,7 +163,6 @@ function formatarDataHora(utc) {
     }
   }
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   // ===== Máscaras =====
   const mascaras = {
     cep: (v) => digitos(v).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2"),
@@ -193,12 +189,7 @@ function formatarDataHora(utc) {
 
 return {
   $, escapar, formatarData, formatarDataHora, hojeISO, digitos,
-<<<<<<< HEAD
-  mostrarToast, confirmar, alternarDetalhes, listaDescricao,
-  armazenamento, sessao, mascaras, emailValido
-=======
-  mostrarToast, confirmar, alternarDetalhes, listaDescricao, tabelaEtapa, classeStatus,
+  mostrarToast, confirmar, alternarDetalhes, abrirCartaoDoAviso, listaDescricao, tabelaEtapa, classeStatus,
   armazenamento, sessao, sairDaConta, mascaras, emailValido
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 };
 })();

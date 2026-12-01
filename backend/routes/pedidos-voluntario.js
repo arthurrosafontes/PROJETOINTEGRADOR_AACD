@@ -149,7 +149,7 @@ router.get('/api/pedidos', ...somenteVoluntario, async (req, res) => {
 
 // OBJETIVO 16 — Download protegido do arquivo 3D
 
-router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res) => {
+router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res, next) => {
   const idPedido = Number(req.params.id);
 
   if (!Number.isSafeInteger(idPedido) || idPedido <= 0) {
@@ -199,9 +199,13 @@ router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res)
     const caminhoCompleto = path.join(pastaProteses, nomeArquivo);
 
     return res.download(caminhoCompleto, nomeArquivo, erro => {
-      if (erro) {
-        console.error('Erro ao baixar arquivo 3D:', erro);
+      if (!erro) return;
+      if (res.headersSent) return next(erro);
+      if (erro.status === 404) {
+        return res.status(404).json({ erro: 'O arquivo 3D vinculado ao pedido não está disponível.' });
       }
+      console.error('Erro ao baixar arquivo 3D:', erro.code || erro.name);
+      return res.status(500).json({ erro: 'Não foi possível baixar o arquivo 3D.' });
     });
 
   } catch (erro) {

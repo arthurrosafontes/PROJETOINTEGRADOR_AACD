@@ -40,19 +40,34 @@
         comCookie: true,
         erroPadrao: "Não foi possível carregar as impressoras."
       });
-      return impressoras.map(i => ({
-        ...formatarImpressora(i),
-        nome: i.nome_da_impressora || "",
-        marca: i.marca_da_impressora || "",
-        diametroFilamento: i.diametro_filamento_mm ?? null,
-        tempBico: i.temperatura_maxima_bico ?? null,
-        cidade: i.localizacao?.endereco?.cidade || "",
-        estado: i.localizacao?.endereco?.estado || "",
-        status: i.status || "",
-        atualizacao: i.data_atualizacao || ""
-      }));
+      return impressoras.map(i => {
+        const endereco = i.localizacao?.endereco || {};
+        const obs = i.observacoes || "";
+        // Cadastros antigos guardavam o bairro no início das observações.
+        const legado = endereco.bairro == null ? obs.match(/^Bairro: ([^|]+)(?:\|\s*|$)/) : null;
+        const bairroLegado = legado?.[1].trim() || "";
+        return {
+          id: i._id,
+          nome: i.nome_da_impressora || "",
+          marca: i.marca_da_impressora || "",
+          modelo: i.modelo_da_impressora || "",
+          tecnologia: i.tecnologia_da_impressora || "",
+          bico: i.diametro_bico_mm ?? null,
+          largura: i.volume_impressao?.largura_mm ?? null,
+          profundidade: i.volume_impressao?.profundidade_mm ?? null,
+          altura: i.volume_impressao?.altura_mm ?? null,
+          diametroFilamento: i.diametro_filamento_mm ?? null,
+          tempBico: i.temperatura_maxima_bico ?? null,
+          materiais: (i.filamentos_compativeis || []).join(", "),
+          endereco: { ...endereco, bairro: endereco.bairro ?? bairroLegado },
+          status: i.status || "",
+          obs: legado ? obs.slice(legado[0].length) : obs,
+          bairroLegado,
+          cadastro: i.data_cadastro || "",
+          atualizacao: i.data_atualizacao || ""
+        };
+      });
     },
-    // Só o dono do cadastro consegue editar (o servidor responde 403 para os demais)
     editarMinhaImpressora: (id, dados) => requisitar(`/impressoras/${encodeURIComponent(id)}`, {
       metodo: "PUT", corpo: dados, comCookie: true,
       erroPadrao: "Não foi possível salvar as alterações."
