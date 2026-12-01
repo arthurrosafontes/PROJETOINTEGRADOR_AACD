@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    api.js — TODA a comunicação com o backend fica aqui.
    As telas só chamam AACD.api.<função>() e recebem os dados.
@@ -6,6 +7,11 @@
 "use strict";
 
 AACD.api = (() => {
+=======
+"use strict";
+
+AACD.transporteApi = (() => {
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   // Usa o mesmo nome de máquina da página (localhost ou 127.0.0.1). Assim o cookie
   // de login é aceito pelo navegador, que trata localhost e 127.0.0.1 como sites diferentes.
   const HOST = location.hostname || "localhost";
@@ -35,6 +41,7 @@ AACD.api = (() => {
     return dados;
   }
 
+<<<<<<< HEAD
   return {
     // ----- Autenticação -----
     login: (email, senha, perfil) =>
@@ -298,3 +305,9 @@ listarImpressoras: async () => {
     })
   };
 })();
+=======
+  return { API_URL, requisitar };
+})();
+
+AACD.api = {};
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17

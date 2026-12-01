@@ -1,4 +1,5 @@
 require('dotenv').config();
+<<<<<<< HEAD
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -1050,3 +1051,24 @@ app.patch('/api/pedidos/:id/iniciar', ...somenteVoluntario, async (req, res) => 
 app.listen(PORTA, () => {
   console.log(`Servidor rodando com sucesso na porta ${PORTA}`);
 });
+=======
+
+const app = require('./backend/app');
+const conectarBanco = require('./backend/config/db');
+const pool = require('./backend/config/mysql');
+const notificacoes = require('./backend/services/notificacoes');
+const exclusaoConta = require('./backend/services/exclusao-conta');
+
+const PORTA = process.env.PORT || 3000;
+
+async function iniciarServidor() {
+  await conectarBanco();
+  app.listen(PORTA, () => {
+    notificacoes.iniciarEnvio(pool);
+    exclusaoConta.iniciarFila();
+    console.log(`Servidor rodando com sucesso na porta ${PORTA}`);
+  });
+}
+
+iniciarServidor();
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17

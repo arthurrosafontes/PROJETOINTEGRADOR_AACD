@@ -65,18 +65,28 @@ async function verificarAutenticacao() {
   }
 
   // ===== Barra de navegação =====
+<<<<<<< HEAD
   function fecharSubmenus(exceto = null) {
     barra.querySelectorAll('.menu__botao[aria-expanded="true"]').forEach(botao => {
       if (botao === exceto) return;
       botao.setAttribute("aria-expanded", "false");
       $(botao.getAttribute("aria-controls")).hidden = true;
+=======
+  function fecharSubmenus() {
+    barra.querySelectorAll('[data-bs-toggle="dropdown"]').forEach(botao => {
+      bootstrap.Dropdown.getInstance(botao)?.hide();
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     });
   }
 
   function fecharMenuCelular() {
+<<<<<<< HEAD
     menu.classList.remove("aberto");
     botaoMenu.setAttribute("aria-expanded", "false");
     botaoMenu.querySelector(".visualmente-oculto").textContent = "Abrir menu principal";
+=======
+    bootstrap.Collapse.getInstance(menu)?.hide();
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   function configurarBarra(area, caminho) {
@@ -107,6 +117,7 @@ async function verificarAutenticacao() {
   }
 
   function prepararBarra() {
+<<<<<<< HEAD
     // Abre/fecha submenus (padrão "disclosure": botão + lista)
     barra.addEventListener("click", (e) => {
       const botao = e.target.closest(".menu__botao");
@@ -143,6 +154,15 @@ async function verificarAutenticacao() {
       sessao.limpar();
       location.hash = "#/";
     });
+=======
+    // Bootstrap gerencia foco, Escape, clique fora e o estado expandido.
+    const atualizarRotuloMenu = () => {
+      botaoMenu.querySelector(".visualmente-oculto").textContent = menu.classList.contains("show")
+        ? "Fechar menu principal" : "Abrir menu principal";
+    };
+    menu.addEventListener("shown.bs.collapse", atualizarRotuloMenu);
+    menu.addEventListener("hidden.bs.collapse", atualizarRotuloMenu);
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   // ===== Troca de tela =====
@@ -177,6 +197,10 @@ if (perfilNecessario === "auto") {
     : "voluntario";
 }
 
+<<<<<<< HEAD
+=======
+let usuarioAvisos;
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 if (!paginaPublica) {
   // Não exibe a página restrita durante a verificação
   telas.forEach(t => {
@@ -189,6 +213,10 @@ if (!paginaPublica) {
   if (navegacaoAtual !== numeroNavegacao) return;
 
   if (!usuario) {
+<<<<<<< HEAD
+=======
+    AACD.notificacoes.sessao();
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     const rotaLogin = perfilNecessario === "funcionario"
       ? "#/funcionario/login"
       : "#/voluntario/login";
@@ -209,8 +237,15 @@ if (!paginaPublica) {
 
     return;
   }
+<<<<<<< HEAD
 }
 
+=======
+  usuarioAvisos = usuario.id_usuario;
+}
+
+    AACD.notificacoes.sessao(usuarioAvisos);
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     const mesmaTela = tela === telaAtual;
     parametros.trocaInterna = mesmaTela;
 
@@ -260,6 +295,10 @@ if (!paginaPublica) {
     if (titulo) titulo.focus();
   });
 
+<<<<<<< HEAD
+=======
+  $("usuario-sair").addEventListener("click", AACD.util.sairDaConta);
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   prepararBarra();
   window.addEventListener("hashchange", navegar);
   navegar();

@@ -35,11 +35,19 @@
     el.lista.innerHTML = itens.map(i => {
       const id = escapar(i.id);
       return `
+<<<<<<< HEAD
       <li class="cartao-item cartao-item--grande ${String(i.id) === String(idDestaque) ? "atualizado" : ""}" data-id="${id}">
         <article aria-labelledby="liv-titulo-${id}">
           <header class="cartao-item__titulo">
             <h2 id="liv-titulo-${id}">${escapar(i.nome || i.modelo)}</h2>
             <span class="selo selo--${escapar(i.tecnologia)}">${escapar(i.tecnologia)}</span>
+=======
+      <li class="card cartao-item cartao-item--grande ${String(i.id) === String(idDestaque) ? "atualizado" : ""}" data-id="${id}">
+        <article aria-labelledby="liv-titulo-${id}">
+          <header class="cartao-item__titulo">
+            <h2 id="liv-titulo-${id}">${escapar(i.nome || i.modelo)}</h2>
+            <span class="badge rounded-pill selo selo--${escapar(i.tecnologia)}">${escapar(i.tecnologia)}</span>
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
           </header>
           <p class="cartao-item__detalhes">
             <span>Marca/Modelo: <strong>${escapar(i.marca)} ${escapar(i.modelo)}</strong></span>
@@ -48,9 +56,15 @@
           </p>
         </article>
         <div class="cartao-item__acoes">
+<<<<<<< HEAD
           <button type="button" class="botao botao--secundario" data-acao="detalhes"
                   aria-expanded="false" aria-controls="liv-extra-${id}">Detalhes</button>
           <button type="button" class="botao botao--escuro" data-acao="editar">Editar</button>
+=======
+          <button type="button" class="btn btn-outline-primary botao botao--secundario" data-acao="detalhes"
+                  aria-expanded="false" aria-controls="liv-extra-${id}">Detalhes</button>
+          <button type="button" class="btn btn-primary botao botao--escuro" data-acao="editar">Editar</button>
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
         </div>
         <div class="cartao-item__extra" id="liv-extra-${id}" hidden>
           ${listaDescricao([

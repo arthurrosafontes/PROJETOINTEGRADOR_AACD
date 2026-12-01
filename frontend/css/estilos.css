@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* =========================================================
    HUB AACD — folha de estilos única da SPA
    Organização:
@@ -13,6 +14,8 @@
     10. Responsivo
    ========================================================= */
 
+=======
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 /* ===== 1. VARIÁVEIS E BASE ===== */
 :root {
   --teal: #1cb0b0;
@@ -80,6 +83,20 @@ ul[class], ol[class] { list-style: none; }
 fieldset { border: none; min-width: 0; }
 [hidden] { display: none !important; }
 
+<<<<<<< HEAD
+=======
+/* Compatibilidade com o Bootstrap: o "reboot" dele adiciona margens, tamanhos de
+   título e float na legend. Aqui voltamos ao comportamento original do projeto,
+   sem impedir o uso das classes do Bootstrap (.btn, .row, .mb-3, .h1 etc.). */
+body { line-height: normal; }
+p, ul, ol, dl, dd, blockquote, figure,
+h1, h2, h3, h4, h5, h6 { margin: 0; }
+ul, ol { padding: 0; }
+h1, h2, h3, h4, h5, h6 { font-size: revert; font-weight: revert; line-height: revert; color: inherit; }
+legend { float: none; width: auto; margin: 0; font-size: revert; line-height: inherit; }
+label { display: inline; }
+
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 :focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
@@ -200,6 +217,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   white-space: nowrap;
 }
 .usuario__cargo { font-size: 13px; }
+<<<<<<< HEAD
 
 /* ===== 4. TELA INICIAL ===== */
 .inicio-hero {
@@ -1194,3 +1212,5 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 #tela-meu-perfil dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; max-width: 420px; margin: 0 auto; }
 #tela-meu-perfil dt { color: var(--texto-suave); }
 #tela-meu-perfil dd { font-weight: 700; word-break: break-word; }
+=======
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17

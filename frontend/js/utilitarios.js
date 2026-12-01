@@ -66,14 +66,21 @@ function formatarDataHora(utc) {
   const digitos = (valor) => String(valor).replace(/\D/g, "");
 
   // ===== Aviso rápido (toast) =====
+<<<<<<< HEAD
   let timerToast = null;
+=======
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   function mostrarToast(mensagem, erro = false) {
     const toast = $("toast");
     toast.textContent = mensagem;
     toast.classList.toggle("erro", erro);
+<<<<<<< HEAD
     toast.classList.add("visivel");
     clearTimeout(timerToast);
     timerToast = setTimeout(() => toast.classList.remove("visivel"), 3000);
+=======
+    bootstrap.Toast.getOrCreateInstance(toast, { delay: 3000 }).show();
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   }
 
   // ===== Confirmação (substitui o window.confirm) =====
@@ -108,6 +115,23 @@ function formatarDataHora(utc) {
     return `<dl>${pares.map(([rotulo, valor]) => `<dt>${rotulo}</dt><dd>${valor || "-"}</dd>`).join("")}</dl>`;
   }
 
+<<<<<<< HEAD
+=======
+  // Recebe linhas com valores já escapados, assim como listaDescricao.
+  function tabelaEtapa(titulo, linhas, vazio) {
+    const corpo = linhas.map(([rotulo, valor]) =>
+      `<tr><th scope="row">${rotulo}</th><td>${valor || "—"}</td></tr>`).join("");
+    return `<div class="col-12 col-xl-4"><table class="table table-sm tabela-etapa">
+      <caption class="caption-top">${titulo}</caption>
+      <tbody>${corpo || `<tr><td colspan="2">${vazio}</td></tr>`}</tbody>
+    </table></div>`;
+  }
+
+  // "Aguardando validação" -> "aguardando-validacao" (para usar como classe CSS)
+  const classeStatus = (status) => String(status || "").normalize("NFD")
+    .replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, "-");
+
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   // ===== Armazenamento local seguro (pode falhar em aba anônima) =====
   const armazenamento = {
     ler(chave, area = localStorage) {
@@ -129,6 +153,20 @@ function formatarDataHora(utc) {
     limpar() { armazenamento.apagar("aacd_usuario", sessionStorage); }
   };
 
+<<<<<<< HEAD
+=======
+  async function sairDaConta() {
+    if (!(await confirmar("Deseja sair da sua conta neste navegador?", "Sair"))) return;
+    try {
+      await AACD.api.logout();
+      sessao.limpar();
+      location.hash = "#/";
+    } catch (erro) {
+      mostrarToast(erro.message || "Não foi possível sair. Tente novamente.", true);
+    }
+  }
+
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
   // ===== Máscaras =====
   const mascaras = {
     cep: (v) => digitos(v).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2"),
@@ -155,7 +193,12 @@ function formatarDataHora(utc) {
 
 return {
   $, escapar, formatarData, formatarDataHora, hojeISO, digitos,
+<<<<<<< HEAD
   mostrarToast, confirmar, alternarDetalhes, listaDescricao,
   armazenamento, sessao, mascaras, emailValido
+=======
+  mostrarToast, confirmar, alternarDetalhes, listaDescricao, tabelaEtapa, classeStatus,
+  armazenamento, sessao, sairDaConta, mascaras, emailValido
+>>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 };
 })();
