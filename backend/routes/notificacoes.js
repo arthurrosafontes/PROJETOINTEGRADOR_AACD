@@ -34,12 +34,21 @@ router.put('/preferencias', async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  const [avisos] = await pool.execute(`SELECT n.id, n.mensagem, n.link FROM notificacao n
+  const { id_usuario, perfil } = req.usuario;
+  const [avisos] = await pool.execute(`SELECT n.id, n.mensagem, n.link,
+    pp.id_pedido AS pedidoId, pp.id_demanda AS demandaId FROM notificacao n
     LEFT JOIN preferencia_notificacao p ON p.id_usuario = n.id_usuario
-    WHERE n.id_usuario = ? AND n.popup AND NOT n.exibida AND COALESCE(p.hub, TRUE)
+    LEFT JOIN pedido_producao pp ON pp.id_pedido = CASE
+      WHEN n.evento REGEXP '^pedido:[0-9]+:' THEN CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(n.evento, ':', 2), ':', -1) AS UNSIGNED)
+    END
+    WHERE n.id_usuario = ? AND n.link LIKE CONCAT('/', ?, '/%')
+      AND n.popup AND NOT n.exibida AND COALESCE(p.hub, TRUE)
       AND ${condicaoDestinoPedido}
-    ORDER BY n.criada, n.id LIMIT 3`, [req.usuario.id_usuario]);
-  res.json(avisos);
+    ORDER BY n.criada, n.id LIMIT 3`, [id_usuario, perfil]);
+  res.json(avisos.map(({ id, mensagem, link, pedidoId, demandaId }) => {
+    const destino = perfil === 'funcionario' ? demandaId : pedidoId;
+    return { id, mensagem, link: destino ? `${link}/${destino}` : link };
+  }));
 });
 
 router.patch('/:id/exibida', async (req, res) => {

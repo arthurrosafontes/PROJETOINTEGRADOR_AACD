@@ -177,15 +177,12 @@
         if (!validarEtapa(etapa)) return;
         if (etapa < TOTAL - 1) return irPara(etapa + 1);
 
-<<<<<<< HEAD
-=======
         const pendencia = ["cad-aceite-termos", "cad-ciencia-privacidade"].map($).find(campo => !campo.checked);
         if (pendencia) {
           pendencia.reportValidity();
           return;
         }
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
         const dados = Object.fromEntries(new FormData(form));
         dados.documento = documento.value;
 

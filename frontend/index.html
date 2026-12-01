@@ -606,7 +606,7 @@
   <!-- =====================================================
        TELA: PEDIDOS ACEITOS E RECUSADOS (voluntário)
        ===================================================== -->
-  <main aria-labelledby="titulo-tela-pedidos-aceitos" class="tela tela--app container-fluid" id="tela-pedidos-aceitos" data-rota="/voluntario/pedidos-aceitos" data-area="voluntario" data-titulo="Pedidos aceitos e recusados" hidden>
+  <main aria-labelledby="titulo-tela-pedidos-aceitos" class="tela tela--app container-fluid" id="tela-pedidos-aceitos" data-rota="/voluntario/pedidos-aceitos" data-subrotas="" data-area="voluntario" data-titulo="Pedidos aceitos e recusados" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-pedidos-aceitos" tabindex="-1">Meus Pedidos</h1>
       <p>Acompanhe seus pedidos aceitos e o andamento da produção.</p>
@@ -1140,7 +1140,7 @@
   <!-- =====================================================
        TELA: LISTA DE DEMANDAS (funcionário)
        ===================================================== -->
-  <main aria-labelledby="titulo-tela-lista-demandas" class="tela tela--app container-fluid" id="tela-lista-demandas" data-rota="/funcionario/demandas/lista" data-area="funcionario" data-titulo="Lista de demandas" hidden>
+  <main aria-labelledby="titulo-tela-lista-demandas" class="tela tela--app container-fluid" id="tela-lista-demandas" data-rota="/funcionario/demandas/lista" data-subrotas="" data-area="funcionario" data-titulo="Lista de demandas" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-lista-demandas" tabindex="-1">Lista de demandas</h1>
       <p>Acompanhe a produção: Aberta → Aceita → Em produção → Aguardando envio → Aguardando validação → Concluída.</p>
@@ -1645,6 +1645,41 @@
       </div>
 
       <p class="modal__sub" id="modal-minha-impressora-sub"></p>
+
+      <fieldset class="mb-4 border-bottom pb-3">
+        <legend class="h6 mb-3">Endereço da impressora</legend>
+        <div class="row gx-3 gy-2">
+          <div class="campo col-6 col-sm-4">
+            <label class="form-label" for="mvi-cep">CEP</label>
+            <input class="form-control" type="text" id="mvi-cep" name="cep" inputmode="numeric" maxlength="9" autocomplete="section-impressora postal-code" aria-describedby="mvi-cep-status">
+          </div>
+          <p class="small text-body-secondary col-6 col-sm-8 align-self-end mb-2" id="mvi-cep-status" role="status"></p>
+          <div class="campo col-8">
+            <label class="form-label" for="mvi-logradouro">Rua ou avenida</label>
+            <input class="form-control" type="text" id="mvi-logradouro" name="logradouro" autocomplete="section-impressora address-line1">
+          </div>
+          <div class="campo col-4">
+            <label class="form-label" for="mvi-numero">Número</label>
+            <input class="form-control" type="text" id="mvi-numero" name="numero">
+          </div>
+          <div class="campo col-6">
+            <label class="form-label" for="mvi-bairro">Bairro</label>
+            <input class="form-control" type="text" id="mvi-bairro" name="bairro">
+          </div>
+          <div class="campo col-6">
+            <label class="form-label" for="mvi-complemento">Complemento</label>
+            <input class="form-control" type="text" id="mvi-complemento" name="complemento" autocomplete="section-impressora address-line2">
+          </div>
+          <div class="campo col-8">
+            <label class="form-label" for="mvi-cidade">Cidade</label>
+            <input class="form-control" type="text" id="mvi-cidade" name="cidade" autocomplete="section-impressora address-level2">
+          </div>
+          <div class="campo col-4">
+            <label class="form-label" for="mvi-estado">UF</label>
+            <input class="form-control" type="text" id="mvi-estado" name="estado" maxlength="2" autocomplete="section-impressora address-level1">
+          </div>
+        </div>
+      </fieldset>
 
       <div class="modal__campos row">
         <p class="campo campo--inteiro col-12">

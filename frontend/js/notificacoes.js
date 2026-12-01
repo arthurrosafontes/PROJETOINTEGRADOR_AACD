@@ -22,7 +22,13 @@ AACD.notificacoes = (() => {
     caixa.querySelector("p").textContent = aviso.mensagem;
     const link = caixa.querySelector("a");
     link.href = "#" + aviso.link;
-    link.onclick = () => caixa.remove();
+    link.onclick = evento => {
+      caixa.remove();
+      if (link.hash === location.hash) {
+        evento.preventDefault();
+        window.dispatchEvent(new Event("hashchange"));
+      }
+    };
     caixa.querySelector("button").onclick = () => caixa.remove();
     painel.append(caixa);
   }

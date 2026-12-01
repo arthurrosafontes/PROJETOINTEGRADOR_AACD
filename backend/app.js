@@ -10,7 +10,8 @@ const origensPermitidas = new Set([
 ]);
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || origensPermitidas.has(origin)),
-  credentials: true
+  credentials: true,
+  exposedHeaders: ['Content-Disposition']
 }));
 app.use(cookieParser());
 app.use('/api/notificacoes', require('./routes/notificacoes'));

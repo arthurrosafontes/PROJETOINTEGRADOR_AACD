@@ -1,48 +1,3 @@
-<<<<<<< HEAD
-const express = require('express');
-const pool = require('../config/mysql');
-const { exigirAutenticacao, exigirPerfil } = require('../middleware/autenticacao');
-
-const router = express.Router();
-const somenteFuncionario = [exigirAutenticacao, exigirPerfil('funcionario')];
-
-const PRIORIDADES = ['Baixa', 'Normal', 'Alta', 'Urgente'];
-// Só demandas abertas podem ser editadas; nos outros status dá para adicionar observação
-const STATUS_EDITAVEIS = ['Aberta'];
-// Depois que a peça foi enviada para validação, a demanda não é mais cancelada por aqui
-const STATUS_CANCELAVEIS = ['Rascunho', 'Aberta', 'Em produção'];
-
-// A rota de publicação guarda nome, paciente, entrega etc. no campo "observacoes",
-// uma informação por linha ("Rótulo: valor"). Aqui essas linhas viram campos.
-const ROTULOS_OBS = {
-  nome: 'Nome da demanda',
-  paciente: 'Paciente',
-  formaEntrega: 'Forma de entrega',
-  responsavel: 'Responsável',
-  instrucoes: 'Instruções',
-  observacoes: 'Observações'
-};
-
-function lerObservacoes(texto) {
-  const campos = {};
-  const linhas = String(texto || '').split('\n');
-  let atual = null;
-  for (const linha of linhas) {
-    const chave = Object.keys(ROTULOS_OBS).find(k => linha.startsWith(`${ROTULOS_OBS[k]}:`));
-    if (chave) {
-      atual = chave;
-      campos[chave] = linha.slice(ROTULOS_OBS[chave].length + 1).trim();
-    } else if (atual) {
-      campos[atual] += `\n${linha}`; // texto com quebra de linha continua no campo anterior
-    }
-  }
-  return campos;
-}
-
-function montarObservacoes(campos) {
-  return Object.keys(ROTULOS_OBS).map(k => `${ROTULOS_OBS[k]}: ${campos[k] || ''}`).join('\n');
-}
-=======
 const notificacoes = require('../services/notificacoes');
 const express = require('express');
 const pool = require('../config/mysql');
@@ -60,7 +15,6 @@ const STATUS_EDITAVEIS = ['Aberta'];
 const STATUS_CANCELAVEIS = ['Rascunho', 'Aberta', 'Aceita', 'Em produção'];
 
 const { lerObservacoes, montarObservacoes } = require('./observacoes-demanda');
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 
 // DATE/DATETIME do MySQL chegam como Date; devolve "AAAA-MM-DD"
 function paraISO(valor) {
@@ -94,9 +48,6 @@ function formatarDemanda(d) {
     tempoHoras: numeroOuNulo(d.tempo_estimado_horas),
     prioridade: d.prioridade || '',
     prazo: paraISO(d.prazo),
-<<<<<<< HEAD
-    status: d.status || '',
-=======
     // A conclusão é registrada no pedido. As duas telas do funcionário exibem essa etapa.
     status: d.status === 'Em produção' && d.status_pedido === 'Aguardando envio'
       ? 'Aguardando envio' : d.status || '',
@@ -106,7 +57,6 @@ function formatarDemanda(d) {
     materialAacd: d.materialAacd ?? null,
     pedidoId: d.pedido_id ?? null,
     aceitoPor: d.aceito_por ?? null,
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
     // O nome da coluna de data de cadastro varia entre as versões do banco
     cadastro: paraISO(d.data_cadastro ?? d.data_criacao ?? d.criado_em ?? d.data_publicacao ?? null),
     localEntrega: d.local_entrega || '',
@@ -121,11 +71,6 @@ function formatarDemanda(d) {
 async function buscarDemanda(id, conexao = pool) {
   const [linhas] = await conexao.query(
     `SELECT d.*, p.nome AS protese_nome, p.codigo AS protese_codigo,
-<<<<<<< HEAD
-            p.tipo AS protese_tipo, p.regiao_corpo AS protese_regiao
-       FROM demanda d
-       LEFT JOIN protese p ON p.id_protese = d.id_protese
-=======
             p.tipo AS protese_tipo, p.regiao_corpo AS protese_regiao,
             pp.id_pedido AS pedido_id, u.nome AS aceito_por, pp.status AS status_pedido,
             ${camposConclusao}, ${camposEnvio}, ${camposRecebimento}, ${camposMaterial}
@@ -137,7 +82,6 @@ async function buscarDemanda(id, conexao = pool) {
        )
        LEFT JOIN voluntario v ON v.id_voluntario = pp.id_voluntario
        LEFT JOIN usuario u ON u.id_usuario = v.id_usuario
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
       ${id === undefined ? '' : 'WHERE d.id_demanda = ?'}
       ORDER BY d.id_demanda DESC`,
     id === undefined ? [] : [id]
@@ -164,8 +108,6 @@ router.get('/', ...somenteFuncionario, async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
-=======
 router.get('/:id/pedidos', ...somenteFuncionario, async (req, res) => {
   const idDemanda = lerId(req, res);
   if (idDemanda === null) return;
@@ -192,7 +134,6 @@ router.get('/:id/pedidos', ...somenteFuncionario, async (req, res) => {
   }
 });
 
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 router.put('/:id', ...somenteFuncionario, async (req, res) => {
   const id = lerId(req, res);
   if (id === null) return;
@@ -305,28 +246,6 @@ router.post('/:id/observacoes', ...somenteFuncionario, async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
-// Cancelar não apaga o registro: só muda o status para "Cancelada"
-router.patch('/:id/cancelar', ...somenteFuncionario, async (req, res) => {
-  const id = lerId(req, res);
-  if (id === null) return;
-  try {
-    const [resultado] = await pool.execute(
-      `UPDATE demanda SET status = 'Cancelada'
-        WHERE id_demanda = ? AND status IN (${STATUS_CANCELAVEIS.map(() => '?').join(', ')})`,
-      [id, ...STATUS_CANCELAVEIS]
-    );
-    if (resultado.affectedRows === 0) {
-      const [linhas] = await pool.query('SELECT status FROM demanda WHERE id_demanda = ?', [id]);
-      if (linhas.length === 0) return res.status(404).json({ erro: 'Demanda não encontrada.' });
-      return res.status(409).json({ erro: `Demandas com status "${linhas[0].status}" não podem ser canceladas.` });
-    }
-    return res.json({ mensagem: 'Demanda cancelada.', id, status: 'Cancelada' });
-  } catch (erro) {
-    console.error('Erro ao cancelar demanda:', erro);
-    return res.status(500).json({ erro: 'Não foi possível cancelar a demanda.' });
-  }
-=======
 // Cancelar preserva os registros e sincroniza demanda, pedidos e histórico.
 router.patch('/:id/cancelar', ...somenteFuncionario, async (req, res) => {
   const id = lerId(req, res);
@@ -367,7 +286,6 @@ router.patch('/:id/cancelar', ...somenteFuncionario, async (req, res) => {
     console.error('Erro ao cancelar demanda:', erro);
     return res.status(500).json({ erro: 'Não foi possível confirmar o cancelamento. Atualize a lista antes de tentar novamente.' });
   } finally { conexao?.release(); }
->>>>>>> 2b2f6411c909eb566ff059b88a12112ff2dd9a17
 });
 
 module.exports = router;
