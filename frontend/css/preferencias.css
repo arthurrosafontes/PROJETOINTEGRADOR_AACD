@@ -64,7 +64,7 @@ html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcio
 .cfg-secao {
   padding: 20px 22px 8px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--bs-body-bg, #fff);
 }
 /* Títulos bem marcados: leitura em "camadas" (layer-cake) */
@@ -90,9 +90,13 @@ div.cfg-item { cursor: default; }
 .cfg-item__texto strong { font-size: 16px; }
 .cfg-item__texto span { color: var(--texto-suave); font-size: 14px; }
 
-.cfg-item--link { margin-inline: -10px; padding-inline: 10px; width: calc(100% + 20px); border-radius: 8px; }
+.cfg-item--link { margin-inline: -10px; padding-inline: 10px; width: calc(100% + 20px); border-radius: 0; }
 .cfg-item--link:hover { background: var(--teal-claro); }
 .cfg-seta { font-size: 24px; color: var(--texto-suave); }
+
+/* Notificações, aparência e acessibilidade: opções simples de marcar */
+.cfg-opcao { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; cursor: pointer; }
+.cfg-opcao .form-check-input { flex-shrink: 0; width: 20px; height: 20px; margin: 0; border-color: var(--placeholder); cursor: pointer; }
 
 /* Interruptor (toggle) — checkbox com role="switch" */
 .cfg-toggle {
@@ -121,13 +125,13 @@ div.cfg-item { cursor: default; }
 .cfg-escolha { padding: 12px 0; border-top: 1px solid var(--borda); }
 .cfg-secao h2 + .cfg-escolha { border-top: none; }
 .cfg-escolha legend { margin-bottom: 10px; font-size: 16px; font-weight: 700; }
-.cfg-segmentos { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 12px; background: var(--teal-claro); width: fit-content; max-width: 100%; }
+.cfg-segmentos { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 0; background: var(--teal-claro); width: fit-content; max-width: 100%; }
 .cfg-segmentos label { position: relative; cursor: pointer; }
 .cfg-segmentos input { position: absolute; opacity: 0; pointer-events: none; }
 .cfg-segmentos span {
   display: grid; place-items: center;
   min-width: 96px; min-height: 44px; padding: 0 14px;
-  border-radius: 9px;
+  border-radius: 0;
   font-weight: 700; color: var(--teal-escuro);
   transition: background .2s, color .2s;
 }
@@ -145,7 +149,7 @@ div.cfg-item { cursor: default; }
 
 /* Diálogos de ajuda */
 .cfg-faq { display: flex; flex-direction: column; gap: 8px; }
-.cfg-faq details { border: 1px solid var(--borda); border-radius: 10px; padding: 0 14px; }
+.cfg-faq details { border: 1px solid var(--borda); border-radius: 0; padding: 0 14px; }
 .cfg-faq summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
 .cfg-faq details[open] summary { color: var(--teal-escuro); }
 .cfg-faq details p { padding-bottom: 12px; line-height: 1.5; color: var(--texto-suave); }

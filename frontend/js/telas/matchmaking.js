@@ -24,16 +24,16 @@ AACD.matchmaking = (() => {
         #matchmaking-dialogo h2 { margin: 0 0 6px; font-size: 23px; }
         #matchmaking-dialogo .mm-body { padding: 24px 28px; }
         #matchmaking-dialogo .mm-context { color: var(--texto-suave); margin: 0; font-size: 14px; }
-        #matchmaking-dialogo .mm-summary { padding: 18px 20px; border-radius: 12px; background: #eaf7f5; margin-bottom: 20px; }
+        #matchmaking-dialogo .mm-summary { padding: 18px 20px; border-radius: 0; background: #eaf7f5; margin-bottom: 20px; }
         #matchmaking-dialogo .mm-summary strong { display: block; font-size: 18px; margin-bottom: 5px; }
         #matchmaking-dialogo .mm-summary p { margin: 0; color: var(--texto-suave); line-height: 1.5; }
-        #matchmaking-dialogo .mm-notice { font-size: 14px; padding: 12px 16px; border-left: 3px solid #c6a15a; background: #fff9ec; border-radius: 6px; margin-bottom: 20px; line-height: 1.5; }
+        #matchmaking-dialogo .mm-notice { font-size: 14px; padding: 12px 16px; border-left: 3px solid #c6a15a; background: #fff9ec; border-radius: 0; margin-bottom: 20px; line-height: 1.5; }
         #matchmaking-dialogo .mm-list { list-style: none; padding: 0; margin: 12px 0 24px; display: grid; gap: 12px; }
-        #matchmaking-dialogo .mm-card { padding: 18px; border: 1px solid var(--borda); border-radius: 12px; }
+        #matchmaking-dialogo .mm-card { padding: 18px; border: 1px solid var(--borda); border-radius: 0; }
         #matchmaking-dialogo .mm-card-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
         #matchmaking-dialogo h3 { font-size: 16px; font-weight: 700; margin: 0 0 5px; overflow-wrap: anywhere; }
         #matchmaking-dialogo .mm-owner { color: var(--texto-suave); font-size: 14px; margin: 0; overflow-wrap: anywhere; }
-        #matchmaking-dialogo .mm-label { padding: 5px 10px; border-radius: 20px; background: #e6f4ec; color: #226443; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        #matchmaking-dialogo .mm-label { padding: 5px 10px; border-radius: 0; background: #e6f4ec; color: #226443; font-size: 12px; font-weight: 700; white-space: nowrap; }
         #matchmaking-dialogo .mm-label-neutral { background: #f1f3f4; color: #596166; }
         #matchmaking-dialogo .mm-metrics { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--borda); font-size: 14px; }
         #matchmaking-dialogo .mm-metrics span { color: var(--texto-suave); }

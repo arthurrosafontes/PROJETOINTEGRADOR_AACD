@@ -5,7 +5,7 @@
   margin: auto;
   padding: 0;
   border: none;
-  border-radius: 12px;
+  border-radius: 0;
   color: var(--texto);
   font-family: var(--fonte-app);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
@@ -39,7 +39,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--borda-forte);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--branco);
   font-size: 15px;
   font-weight: 400;
@@ -49,7 +49,7 @@
 .aacd-dialogo input:disabled { background: #f3f5f5; color: #999; }
 .aacd-dialogo [aria-invalid="true"] { border-color: var(--perigo); box-shadow: 0 0 0 3px var(--perigo-claro); }
 .aacd-dialogo abbr { text-decoration: none; color: var(--perigo); }
-.modal__erro { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--perigo-claro); color: var(--perigo); font-size: 14px; }
+.modal__erro { margin-top: 14px; padding: 10px 12px; border-radius: 0; background: var(--perigo-claro); color: var(--perigo); font-size: 14px; }
 .modal__acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
 .toast {
@@ -60,7 +60,7 @@
   width: max-content;
   max-width: calc(100% - 32px);
   padding: 12px 22px;
-  border: 0; border-radius: 8px;
+  border: 0; border-radius: 0;
   background: var(--teal-escuro); color: var(--branco);
   font-family: var(--fonte-app);
   text-align: center;
@@ -74,7 +74,7 @@
 .botao-link {
   display: inline-block;
   padding: 12px 22px;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--teal-escuro);
   color: var(--branco);
   font-weight: 700;
@@ -133,12 +133,11 @@
   .inicio-hero h1 { font-size: 30px; }
   .inicio-conteudo { padding: 48px 16px 24px; }
   .comparacao { grid-template-columns: 1fr; }
-  .comparacao__seta { justify-self: center; transform: rotate(90deg); }
   .inicio-rodape { padding: 22px 16px 28px; }
 }
 
 @media (max-width: 600px) {
-  .cartao-acesso { padding: 32px 24px 34px; border-radius: 22px; }
+  .cartao-acesso { padding: 32px 24px 34px; border-radius: 0; }
   .tela--acesso-senha .cartao-acesso { padding-top: 40px; }
   .cartao-acesso__campo label, .cartao-acesso__campo input, .cartao-acesso__botao { font-size: 15px; }
   .cartao-acesso__campo input { height: 50px; }
@@ -179,7 +178,7 @@
     box-sizing: border-box;
     background: white;
     border: none;
-    border-radius: 12px;
+    border-radius: 0;
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
     overflow: auto;
 }

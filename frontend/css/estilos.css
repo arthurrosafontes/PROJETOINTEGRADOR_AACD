@@ -33,12 +33,18 @@
   --amarelo: #f5cf3c;
   --amarelo-claro: #ffe680;
 
-  --fonte-titulos: "Inter", Arial, sans-serif;
-  --fonte-app: "Lato", Arial, sans-serif;
+  --fonte-titulos: "Manrope", Arial, sans-serif;
+  --fonte-subtitulos: "Manrope", Arial, sans-serif;
+  --fonte-app: "Figtree", Arial, sans-serif;
   --altura-barra: 86px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Cantos retos: remove o arredondamento padrão do Bootstrap */
+.btn, .btn-close, .card, .form-control, .form-select, .dropdown-menu, .dropdown-item, .alert, .navbar-toggler { border-radius: 0; }
+.form-check-input[type="checkbox"] { border-radius: 0; }
+.rounded-pill { border-radius: 0 !important; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
@@ -48,7 +54,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   min-height: 100vh;
-  font-family: var(--fonte-titulos);
+  font-family: var(--fonte-app);
   color: var(--texto);
   background: var(--branco);
   overflow-x: hidden;
@@ -79,6 +85,11 @@ label { display: inline; }
 :focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
+/* Tipografia: títulos em Manrope, textos em Figtree, negrito no que guia a leitura */
+h1, h2 { font-family: var(--fonte-titulos); }
+h3, h4, h5, h6, .perfil h2, .cartao-item h2, .cfg-secao h2, .passo > h2, .aviso-hub h2 { font-family: var(--fonte-subtitulos); }
+.btn, .menu__botao, .menu__link, .atalhos strong, .inicio-rodape a { font-weight: 700; }
+
 /* ===== 2. UTILITÁRIOS ===== */
 .visualmente-oculto {
   position: absolute !important;
@@ -94,7 +105,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   top: 8px; left: 8px;
   z-index: 1000;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--texto);
   color: var(--branco);
   font-weight: 700;
@@ -155,7 +166,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   min-width: 220px;
   padding: 6px 0;
   background: var(--branco);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
   animation: surgir .18s ease;
 }

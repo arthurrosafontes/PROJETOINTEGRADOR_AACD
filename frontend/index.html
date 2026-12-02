@@ -15,7 +15,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&family=Figtree:wght@400..800&display=swap">
   <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/acesso.css">
@@ -170,7 +170,6 @@
         <h1 id="titulo-tela-inicio" tabindex="-1">Hub de Manufatura Aditiva para Saúde</h1>
         <a class="botao-aacd btn btn-light" href="https://aacd.org.br" target="_blank" rel="noopener noreferrer">
           Conhecer a AACD
-          <span class="botao-aacd__seta" aria-hidden="true">→</span>
           <span class="visualmente-oculto visually-hidden">(abre em nova aba)</span>
         </a>
       </div>
@@ -188,7 +187,7 @@
               <li>Acompanhar prazos e a situação de cada pedido</li>
               <li>Ver e aprovar os voluntários e laboratórios</li>
             </ul>
-            <a href="#/funcionario/login">Entrar como funcionário <span aria-hidden="true">→</span></a>
+            <a href="#/funcionario/login">Entrar como funcionário</a>
           </div></li>
           <li class="col-12 col-md-6"><div class="perfil perfil--teal card h-100">
             <h3>Voluntários e FabLabs</h3>
@@ -197,7 +196,7 @@
               <li>Receber pedidos compatíveis com o seu equipamento</li>
               <li>Acompanhar o que está em produção</li>
             </ul>
-            <a href="#/voluntario/login">Entrar como voluntário <span aria-hidden="true">→</span></a>
+            <a href="#/voluntario/login">Entrar como voluntário</a>
           </div></li>
         </ul>
       </section>
@@ -235,8 +234,6 @@
             <li>Muitas impressoras 3D ficam paradas por falta de conexão com quem precisa.</li>
           </ul>
         </article>
-
-        <span class="comparacao__seta" aria-hidden="true">→</span>
 
         <article class="comparacao__bloco comparacao__bloco--solucao" aria-labelledby="titulo-solucao">
           <p class="rotulo">A solução</p>
@@ -685,9 +682,9 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: CADASTRAR IMPRESSORA (voluntário, 5 etapas)
-       ===================================================== -->
+    <!-- =====================================================
+        TELA: CADASTRAR IMPRESSORA (voluntário, 5 etapas)
+        ===================================================== -->
   <main aria-labelledby="titulo-tela-cadastrar-impressora" class="tela tela--app container-fluid" id="tela-cadastrar-impressora" data-rota="/voluntario/impressora/cadastrar" data-area="voluntario" data-titulo="Cadastrar impressora" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--normal">
       <h1 id="titulo-tela-cadastrar-impressora" tabindex="-1">Cadastrar impressora</h1>
@@ -1480,13 +1477,13 @@
         <h2 id="cfg-notificacoes-titulo">Notificações</h2>
         <fieldset id="cfg-canais" disabled aria-labelledby="cfg-notificacoes-titulo">
 
-        <label class="cfg-item">
-          <span class="cfg-item__texto"><strong>Avisos no Hub</strong><span>Pop-ups para atualizações de pedidos e convites do matchmaking.</span></span>
-          <input class="cfg-toggle" type="checkbox" role="switch" name="notifAtualizacoes">
+        <label class="cfg-opcao">
+          <input class="form-check-input" type="checkbox" name="notifAtualizacoes">
+          <span>Receber avisos no site</span>
         </label>
-        <label class="cfg-item">
-          <span class="cfg-item__texto"><strong>Avisos por e-mail</strong><span>Receba as mesmas atualizações no e-mail da sua conta.</span></span>
-          <input class="cfg-toggle" type="checkbox" role="switch" name="canalEmail">
+        <label class="cfg-opcao">
+          <input class="form-check-input" type="checkbox" name="canalEmail">
+          <span>Receber avisos por e-mail</span>
         </label>
         </fieldset>
         <p id="cfg-status-notificacoes" class="small mt-2 mb-0" role="status"></p>
@@ -1498,11 +1495,18 @@
 
         <fieldset class="cfg-escolha">
           <legend>Tamanho do texto</legend>
-          <div class="cfg-segmentos">
-            <label><input type="radio" name="fonte" value="100"><span>Padrão</span></label>
-            <label><input type="radio" name="fonte" value="115"><span>Grande</span></label>
-            <label><input type="radio" name="fonte" value="130"><span>Muito grande</span></label>
-          </div>
+          <label class="cfg-opcao">
+            <input class="form-check-input" type="radio" name="fonte" value="100">
+            <span>Padrão</span>
+          </label>
+          <label class="cfg-opcao">
+            <input class="form-check-input" type="radio" name="fonte" value="115">
+            <span>Grande</span>
+          </label>
+          <label class="cfg-opcao">
+            <input class="form-check-input" type="radio" name="fonte" value="130">
+            <span>Muito grande</span>
+          </label>
         </fieldset>
       </section>
 
@@ -1510,13 +1514,13 @@
       <section class="cfg-secao" aria-labelledby="cfg-acessibilidade-titulo">
         <h2 id="cfg-acessibilidade-titulo">Acessibilidade</h2>
 
-        <label class="cfg-item">
-          <span class="cfg-item__texto"><strong>Alto contraste</strong><span>Textos e bordas mais fortes.</span></span>
-          <input class="cfg-toggle" type="checkbox" role="switch" name="altoContraste">
+        <label class="cfg-opcao">
+          <input class="form-check-input" type="checkbox" name="altoContraste">
+          <span>Usar alto contraste</span>
         </label>
-        <label class="cfg-item">
-          <span class="cfg-item__texto"><strong>Reduzir animações</strong><span>Remove transições e movimentos.</span></span>
-          <input class="cfg-toggle" type="checkbox" role="switch" name="reduzirAnimacoes">
+        <label class="cfg-opcao">
+          <input class="form-check-input" type="checkbox" name="reduzirAnimacoes">
+          <span>Reduzir animações</span>
         </label>
       </section>
 
@@ -2045,6 +2049,14 @@
 
   <div id="avisos-hub" class="position-fixed bottom-0 end-0 p-3" style="pointer-events:none;z-index:1090;width:min(100%, 410px)" aria-live="polite" aria-relevant="additions"></div>
   <p data-bs-delay="3000" class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <!-- VLibras: tradução para Libras (serviço do governo federal) -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>if (window.VLibras) new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
 
 </body>
 </html>
