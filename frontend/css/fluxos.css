@@ -1,7 +1,6 @@
 /* Resultado da avaliação da peça recebida. */
 .cartao-item--demanda-reprovada, .selo--st-reprovada { --etapa-cor: #922d47; --etapa-fundo: #f9dce4; }
 
-/* Recebimento: escolha clara, campos exibidos conforme a avaliação. */
 #recebimento-dialogo { width: min(600px, calc(100vw - 24px)); }
 #recebimento-dialogo .modal__form { padding: 26px; }
 #recebimento-dialogo .rc-cabecalho { margin-bottom: 24px; }

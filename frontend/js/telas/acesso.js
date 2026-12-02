@@ -1,13 +1,8 @@
-/* =========================================================
-   telas/acesso.js — login (funcionário e voluntário),
-   "esqueci a senha" e "mudança de senha"
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, emailValido, mostrarToast, sessao } = AACD.util;
 
-  // Marca/desmarca um campo como inválido e escreve a mensagem
   function erroCampo(campo, destino, texto) {
     campo.setAttribute("aria-invalid", texto ? "true" : "false");
     if (destino) destino.textContent = texto;
@@ -21,7 +16,6 @@
     botao.textContent = "Entrando...";
     try {
       const resultado = await AACD.api.login(email, senha, perfil);
-      // A verificação de permissões também acontece no servidor.
       const usuario = resultado.usuario;
       if (!usuario || usuario.perfil !== perfil) {
         mensagem.textContent = perfil === "funcionario"
@@ -40,7 +34,6 @@
     }
   }
 
-  // ===== LOGIN DO FUNCIONÁRIO =====
   AACD.telas["tela-login-funcionario"] = {
     iniciar() {
       const form = $("form-login-funcionario");
@@ -72,7 +65,6 @@
     }
   };
 
-  // ===== LOGIN DO VOLUNTÁRIO =====
   AACD.telas["tela-login-voluntario"] = {
     iniciar() {
       const form = $("form-login-voluntario");
@@ -100,7 +92,6 @@
     }
   };
 
-  // A recuperação é mantida na memória durante as três telas, sem dados no endereço ou no navegador.
   let recuperacao;
   let visitaRecuperacao = 0;
   const areaDaRota = rota => rota.startsWith("/funcionario") ? "funcionario" : "voluntario";
@@ -118,7 +109,6 @@
     }
   }
 
-  // ===== SOLICITAÇÃO DO CÓDIGO =====
   AACD.telas["tela-esqueci-senha"] = {
     iniciar() {
       const form = $("form-esqueci-senha");
@@ -161,7 +151,6 @@
     }
   };
 
-  // ===== VERIFICAÇÃO DO CÓDIGO =====
   AACD.telas["tela-verificar-codigo"] = {
     iniciar() {
       const form = $("form-verificar-codigo");
@@ -230,7 +219,6 @@
     }
   };
 
-  // ===== MUDANÇA DE SENHA =====
   AACD.telas["tela-mudar-senha"] = {
     iniciar() {
       const form = $("form-mudar-senha");

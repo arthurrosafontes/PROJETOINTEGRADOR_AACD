@@ -26,7 +26,6 @@
 
   <script defer src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Sem defer: aplica tema, fonte e contraste antes de a página aparecer -->
   <script src="js/preferencias.js"></script>
 
   <script src="js/utilitarios.js" defer></script>
@@ -68,10 +67,6 @@
     <p class="aviso-noscript">Este sistema precisa do JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <!-- =====================================================
-       BARRA DE NAVEGAÇÃO DAS ÁREAS LOGADAS
-       (escondida nas telas públicas pelo roteador)
-       ===================================================== -->
   <header class="barra navbar navbar-expand-lg" id="barra" aria-label="Barra do sistema" hidden>
     <a class="barra__logo navbar-brand" href="#/voluntario" id="barra-logo">
       <picture>
@@ -154,9 +149,6 @@
   </header>
 
 
-  <!-- =====================================================
-       TELA: INÍCIO (apresentação do projeto)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-inicio" class="tela tela--inicio" id="tela-inicio" data-rota="/" data-area="publica" data-titulo="Hub de Manufatura Aditiva para Saúde">
 
     <header class="inicio-hero">
@@ -248,9 +240,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: LOGIN DO FUNCIONÁRIO
-       ===================================================== -->
   <main aria-labelledby="titulo-login-funcionario" class="tela tela--acesso tela--acesso-funcionario" id="tela-login-funcionario" data-rota="/funcionario/login" data-area="publica" data-titulo="Login do funcionário" hidden>
     <form class="cartao-acesso card" id="form-login-funcionario" novalidate aria-labelledby="titulo-login-funcionario">
       <h1 class="visualmente-oculto visually-hidden" id="titulo-login-funcionario" tabindex="-1">Login do funcionário AACD</h1>
@@ -278,9 +267,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: LOGIN DO VOLUNTÁRIO
-       ===================================================== -->
   <main aria-labelledby="titulo-login-voluntario" class="tela tela--acesso tela--acesso-voluntario" id="tela-login-voluntario" data-rota="/voluntario/login" data-area="publica" data-titulo="Login do voluntário" hidden>
     <form class="cartao-acesso card" id="form-login-voluntario" novalidate aria-labelledby="titulo-login-voluntario">
       <h1 class="visualmente-oculto visually-hidden" id="titulo-login-voluntario" tabindex="-1">Login do voluntário</h1>
@@ -310,9 +296,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: ESQUECI A SENHA (funcionário e voluntário)
-       ===================================================== -->
   <main aria-labelledby="titulo-esqueci-senha" class="tela tela--acesso tela--acesso-senha" id="tela-esqueci-senha" data-rota="/funcionario/esqueci-senha /voluntario/esqueci-senha" data-area="publica" data-titulo="Recuperar senha" hidden>
     <form class="cartao-acesso card" id="form-esqueci-senha" novalidate aria-labelledby="titulo-esqueci-senha">
       <h1 class="h4 text-center mb-3" id="titulo-esqueci-senha" tabindex="-1">Recuperar senha</h1>
@@ -359,9 +342,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: MUDANÇA DE SENHA
-       ===================================================== -->
   <main aria-labelledby="titulo-mudar-senha" class="tela tela--acesso tela--acesso-senha" id="tela-mudar-senha" data-rota="/mudar-senha /funcionario/mudar-senha /voluntario/mudar-senha" data-area="publica" data-titulo="Mudança de senha" hidden>
     <form class="cartao-acesso card" id="form-mudar-senha" novalidate aria-labelledby="titulo-mudar-senha">
       <h1 class="h4 text-center mb-3" id="titulo-mudar-senha" tabindex="-1">Crie uma nova senha</h1>
@@ -388,9 +368,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: CADASTRO DE VOLUNTÁRIO (3 etapas)
-       ===================================================== -->
   <main aria-labelledby="titulo-cadastro" class="tela tela--cadastro" id="tela-cadastro-voluntario" data-rota="/voluntario/cadastro" data-area="publica" data-titulo="Cadastro de voluntário" hidden>
     <article class="cartao-cadastro card" aria-labelledby="titulo-cadastro">
       <h1 class="visualmente-oculto visually-hidden" id="titulo-cadastro" tabindex="-1">Cadastro de voluntário</h1>
@@ -541,9 +518,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: ÁREA DO VOLUNTÁRIO (hub)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-hub-voluntario" class="tela tela--app container-fluid" id="tela-hub-voluntario" data-rota="/voluntario" data-area="voluntario" data-titulo="Área do voluntário" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-hub-voluntario" tabindex="-1">Bem Vindo a Área do voluntário <span id="hub-volu-nome"></span></h1>
@@ -560,9 +534,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: PEDIDOS DISPONÍVEIS (voluntário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-pedidos-disponiveis" class="tela tela--app container-fluid" id="tela-pedidos-disponiveis" data-rota="/voluntario/pedidos-disponiveis" data-area="voluntario" data-titulo="Pedidos disponíveis" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-pedidos-disponiveis" tabindex="-1">Pedidos disponíveis</h1>
@@ -600,9 +571,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: PEDIDOS ACEITOS E RECUSADOS (voluntário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-pedidos-aceitos" class="tela tela--app container-fluid" id="tela-pedidos-aceitos" data-rota="/voluntario/pedidos-aceitos" data-subrotas="" data-area="voluntario" data-titulo="Pedidos aceitos e recusados" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-pedidos-aceitos" tabindex="-1">Meus Pedidos</h1>
@@ -657,9 +625,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: PRODUÇÃO (voluntário)
-       ===================================================== -->
   <main aria-labelledby="pr-titulo" class="tela tela--app container-fluid" id="tela-producao" data-rota="/voluntario/producao" data-subrotas="" data-area="voluntario" data-titulo="Status da produção" hidden>
     <header class="cabecalho-pagina">
       <h1 id="pr-titulo" tabindex="-1">Status da produção</h1>
@@ -682,9 +647,6 @@
   </main>
 
 
-    <!-- =====================================================
-        TELA: CADASTRAR IMPRESSORA (voluntário, 5 etapas)
-        ===================================================== -->
   <main aria-labelledby="titulo-tela-cadastrar-impressora" class="tela tela--app container-fluid" id="tela-cadastrar-impressora" data-rota="/voluntario/impressora/cadastrar" data-area="voluntario" data-titulo="Cadastrar impressora" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--normal">
       <h1 id="titulo-tela-cadastrar-impressora" tabindex="-1">Cadastrar impressora</h1>
@@ -870,9 +832,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: ÁREA DO FUNCIONÁRIO (hub)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-hub-funcionario" class="tela tela--app container-fluid" id="tela-hub-funcionario" data-rota="/funcionario" data-area="funcionario" data-titulo="Área do funcionário" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--normal">
       <h1 id="titulo-tela-hub-funcionario" tabindex="-1">Bem-vindo à área do funcionário<span id="hub-func-nome"></span></h1>
@@ -889,9 +848,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: NOVA DEMANDA (funcionário, 4 etapas)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-cadastrar-demanda" class="tela tela--app tela--larga container-fluid" id="tela-cadastrar-demanda" data-rota="/funcionario/demandas/cadastrar" data-area="funcionario" data-titulo="Nova demanda" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--grande">
       <h1 id="titulo-tela-cadastrar-demanda" tabindex="-1">Nova demanda</h1>
@@ -1095,9 +1051,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: LISTA DE VOLUNTÁRIOS (funcionário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-lista-voluntarios" class="tela tela--app container-fluid" id="tela-lista-voluntarios" data-rota="/funcionario/voluntarios" data-area="funcionario" data-titulo="Lista de voluntários" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-lista-voluntarios" tabindex="-1">Lista de voluntários</h1>
@@ -1134,9 +1087,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: LISTA DE DEMANDAS (funcionário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-lista-demandas" class="tela tela--app container-fluid" id="tela-lista-demandas" data-rota="/funcionario/demandas/lista" data-subrotas="" data-area="funcionario" data-titulo="Lista de demandas" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-lista-demandas" tabindex="-1">Lista de demandas</h1>
@@ -1189,9 +1139,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: LISTA DE IMPRESSORAS CADASTRADAS (voluntário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-lista-impressoras-vol" class="tela tela--app container-fluid" id="tela-lista-impressoras-vol" data-rota="/voluntario/impressora/lista" data-area="voluntario" data-titulo="Lista de impressoras cadastradas" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-lista-impressoras-vol" tabindex="-1">Lista de impressoras cadastradas</h1>
@@ -1218,9 +1165,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: IMPRESSORAS CADASTRADAS (funcionário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-impressoras" class="tela tela--app container-fluid" id="tela-impressoras" data-rota="/funcionario/impressoras" data-area="funcionario" data-titulo="Impressoras cadastradas" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-impressoras" tabindex="-1">Impressoras cadastradas</h1>
@@ -1256,9 +1200,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: CADASTRAR PRÓTESE (funcionário, 4 etapas)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-cadastrar-protese" class="tela tela--app container-fluid" id="tela-cadastrar-protese" data-rota="/funcionario/proteses/cadastrar" data-area="funcionario" data-titulo="Cadastrar prótese" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--normal">
       <h1 id="titulo-tela-cadastrar-protese" tabindex="-1">Cadastrar prótese</h1>
@@ -1392,9 +1333,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: MEU PERFIL (voluntário e funcionário)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-meu-perfil" class="tela tela--app tela--estreita container-fluid" id="tela-meu-perfil" data-rota="/voluntario/meu-perfil /funcionario/meu-perfil" data-area="auto" data-titulo="Meu perfil" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-meu-perfil" tabindex="-1">Meu perfil</h1>
@@ -1411,11 +1349,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: STATUS DA PRODUÇÃO DAS PRÓTESES (funcionário)
-       Mesmo padrão das outras listas (abas-status + lista-cartoes);
-       preenchida pelo js/telas/status-protese.js
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-status-protese" class="tela tela--app container-fluid" id="tela-status-protese" data-rota="/funcionario/proteses/status" data-area="funcionario" data-titulo="Status da produção" hidden>
     <header class="cabecalho-pagina">
       <h1 id="titulo-tela-status-protese" tabindex="-1">Status da produção</h1>
@@ -1453,17 +1386,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: CONFIGURAÇÕES (voluntário e funcionário)
-       Comportamento em js/telas/configuracoes.js;
-       as preferências são aplicadas por js/preferencias.js.
-       Princípios das aulas aplicados:
-         - Hick/Miller: poucas opções, agrupadas em 4 blocos curtos
-         - Layer-cake: títulos claros guiam a leitura de cima para baixo
-         - Tesler/Doherty: salva sozinho na hora e mostra "Salvo ✓"
-         - Fitts/WCAG 2.5.8: a linha inteira é clicável (alvos grandes)
-         - Ética: sair e excluir são tão fáceis quanto entrar, com confirmação
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-configuracoes" class="tela tela--app tela--estreita container-fluid" id="tela-configuracoes" data-rota="/voluntario/configuracoes /funcionario/configuracoes" data-area="auto" data-titulo="Configurações" hidden>
     <header class="cabecalho-pagina cabecalho-pagina--normal">
       <h1 id="titulo-tela-configuracoes" tabindex="-1">Configurações</h1>
@@ -1472,7 +1394,6 @@
 
     <form id="cfg-form" class="cfg-form" novalidate>
 
-      <!-- ===== NOTIFICAÇÕES ===== -->
       <section class="cfg-secao" aria-labelledby="cfg-notificacoes-titulo">
         <h2 id="cfg-notificacoes-titulo">Notificações</h2>
         <fieldset id="cfg-canais" disabled aria-labelledby="cfg-notificacoes-titulo">
@@ -1489,7 +1410,6 @@
         <p id="cfg-status-notificacoes" class="small mt-2 mb-0" role="status"></p>
       </section>
 
-      <!-- ===== APARÊNCIA ===== -->
       <section class="cfg-secao" aria-labelledby="cfg-aparencia-titulo">
         <h2 id="cfg-aparencia-titulo">Aparência</h2>
 
@@ -1510,7 +1430,6 @@
         </fieldset>
       </section>
 
-      <!-- ===== ACESSIBILIDADE ===== -->
       <section class="cfg-secao" aria-labelledby="cfg-acessibilidade-titulo">
         <h2 id="cfg-acessibilidade-titulo">Acessibilidade</h2>
 
@@ -1524,7 +1443,6 @@
         </label>
       </section>
 
-      <!-- ===== AJUDA E SOBRE ===== -->
       <section class="cfg-secao" aria-labelledby="cfg-ajuda-titulo">
         <h2 id="cfg-ajuda-titulo">Ajuda e sobre</h2>
 
@@ -1546,7 +1464,6 @@
         </a>
       </section>
 
-      <!-- ===== CONTA (ações destrutivas, sempre no fim e em vermelho) ===== -->
       <section class="cfg-secao cfg-secao--perigo" aria-labelledby="cfg-conta-titulo">
         <h2 id="cfg-conta-titulo">Conta</h2>
         <div class="cfg-acoes-conta">
@@ -1558,9 +1475,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: EM CONSTRUÇÃO (itens de menu ainda sem tela)
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-em-construcao" class="tela tela--app tela--aviso container-fluid" id="tela-em-construcao" data-rota="/voluntario/em-construcao /funcionario/em-construcao" data-area="auto" data-titulo="Em construção" hidden>
     <h1 id="titulo-tela-em-construcao" tabindex="-1">Em construção</h1>
     <p>Esta parte do sistema ainda está sendo desenvolvida.</p>
@@ -1568,9 +1482,6 @@
   </main>
 
 
-  <!-- =====================================================
-       TELA: PÁGINA NÃO ENCONTRADA
-       ===================================================== -->
   <main aria-labelledby="titulo-tela-nao-encontrada" class="tela tela--aviso" id="tela-nao-encontrada" data-rota="/404" data-area="publica" data-titulo="Página não encontrada" hidden>
     <h1 id="titulo-tela-nao-encontrada" tabindex="-1">Página não encontrada</h1>
     <p>O endereço acessado não existe neste sistema.</p>
@@ -1578,9 +1489,6 @@
   </main>
 
 
-  <!-- =====================================================
-       ELEMENTOS GLOBAIS: modal de edição, confirmação e aviso
-       ===================================================== -->
   <dialog class="aacd-dialogo" id="modal-impressora" aria-labelledby="modal-impressora-titulo">
     <form class="modal__form" id="form-editar-impressora" method="dialog" novalidate>
       <div class="modal__cabecalho">
@@ -1953,7 +1861,6 @@
     </form>
   </dialog>
 
-  <!-- ===== Diálogos da tela de Configurações ===== -->
   <dialog class="aacd-dialogo cfg-dialogo" id="dialogo-cfg-faq" aria-labelledby="dialogo-cfg-faq-titulo">
     <div class="modal__form">
       <div class="modal__cabecalho">
@@ -2050,7 +1957,6 @@
   <div id="avisos-hub" class="position-fixed bottom-0 end-0 p-3" style="pointer-events:none;z-index:1090;width:min(100%, 410px)" aria-live="polite" aria-relevant="additions"></div>
   <p data-bs-delay="3000" class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></p>
 
-  <!-- VLibras: tradução para Libras (serviço do governo federal) -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>

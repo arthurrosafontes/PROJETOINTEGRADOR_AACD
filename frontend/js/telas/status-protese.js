@@ -1,9 +1,3 @@
-/* =========================================================
-   telas/status-protese.js — funcionário vê as próteses separadas por
-   status: Em produção, Aguardando validação e Concluídas.
-   Segue o mesmo padrão visual das outras listas
-   (abas-status + lista-cartoes + cartao-item + selo).
-   ========================================================= */
 "use strict";
 
 (() => {

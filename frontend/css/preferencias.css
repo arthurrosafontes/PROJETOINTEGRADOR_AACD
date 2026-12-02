@@ -1,15 +1,5 @@
-/* =========================================================
-   CONFIGURAÇÕES — tela (#tela-configuracoes) e preferências globais
-   As preferências são atributos no <html>, postos por js/preferencias.js:
-     data-contraste="alto"  data-movimento="reduzido"
-     --escala-fonte (tamanho da fonte)
-   O alto contraste vale só nas áreas logadas, para não
-   alterar a identidade visual das telas públicas (início, login, cadastro).
-   ========================================================= */
-
 :root { --teal-hover: #0f6b69; }
 
-/* Botões do Bootstrap e do projeto usam as variáveis de cor (o alto contraste as escurece) */
 .btn-primary, .btn-outline-primary {
   --bs-btn-bg: var(--teal-escuro);
   --bs-btn-border-color: var(--teal-escuro);
@@ -24,10 +14,8 @@
 .botao--primario:hover:not(:disabled) { background: var(--teal-hover); }
 .submenu.dropdown-menu { --bs-dropdown-link-active-bg: var(--teal-escuro); }
 
-/* ----- Tamanho da fonte (o projeto usa px, então ampliamos a tela inteira) ----- */
 .tela--app, .aacd-dialogo { zoom: var(--escala-fonte, 1); }
 
-/* ----- Reduzir animações ----- */
 html[data-movimento="reduzido"] { scroll-behavior: auto; }
 html[data-movimento="reduzido"] *,
 html[data-movimento="reduzido"] *::before,
@@ -37,9 +25,7 @@ html[data-movimento="reduzido"] *::after {
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
 }
-html[data-movimento="reduzido"] :is(.cartao-item, .atalhos a, .botao-aacd, .perfil a):hover { transform: none; }
 
-/* ----- Alto contraste (áreas logadas) ----- */
 html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcionario"]) {
   --texto: #000;
   --texto-suave: #1a1a1a;
@@ -58,7 +44,6 @@ html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcio
 html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcionario"]) .tela--app a:not(.btn) { text-decoration: underline; }
 html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcionario"]) :is(.cartao-item, .atalhos a, .cfg-secao, .aba) { border-width: 2px; }
 
-/* ----- Tela de Configurações (uma coluna, blocos curtos) ----- */
 .cfg-form { display: flex; flex-direction: column; gap: 20px; }
 
 .cfg-secao {
@@ -67,7 +52,6 @@ html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcio
   border-radius: 0;
   background: var(--bs-body-bg, #fff);
 }
-/* Títulos bem marcados: leitura em "camadas" (layer-cake) */
 .cfg-secao h2 {
   margin-bottom: 4px;
   padding-bottom: 10px;
@@ -76,7 +60,6 @@ html[data-contraste="alto"] body:is([data-area="voluntario"], [data-area="funcio
   color: var(--teal-titulo);
 }
 
-/* Linha: texto à esquerda, controle à direita; a linha inteira é clicável (Fitts) */
 .cfg-item {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   width: 100%; min-height: 56px; padding: 12px 0;
@@ -94,11 +77,9 @@ div.cfg-item { cursor: default; }
 .cfg-item--link:hover { background: var(--teal-claro); }
 .cfg-seta { font-size: 24px; color: var(--texto-suave); }
 
-/* Notificações, aparência e acessibilidade: opções simples de marcar */
 .cfg-opcao { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; cursor: pointer; }
 .cfg-opcao .form-check-input { flex-shrink: 0; width: 20px; height: 20px; margin: 0; border-color: var(--placeholder); cursor: pointer; }
 
-/* Interruptor (toggle) — checkbox com role="switch" */
 .cfg-toggle {
   appearance: none; -webkit-appearance: none;
   position: relative; flex-shrink: 0;
@@ -106,22 +87,18 @@ div.cfg-item { cursor: default; }
   border: 2px solid var(--borda-forte); border-radius: 30px;
   background: var(--borda-forte);
   cursor: pointer;
-  transition: background .2s, border-color .2s;
 }
 .cfg-toggle::before {
   content: ""; position: absolute; top: 2px; left: 2px;
   width: 22px; height: 22px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
-  transition: transform .2s;
+  background: #fff;
 }
 .cfg-toggle:checked { background: var(--teal-escuro); border-color: var(--teal-escuro); }
 .cfg-toggle:checked::before { transform: translateX(22px); }
-/* Marca "I" quando ligado: o estado não depende só da cor */
 .cfg-toggle:checked::after { content: ""; position: absolute; top: 8px; left: 11px; width: 2px; height: 10px; border-radius: 1px; background: #fff; }
 .cfg-toggle:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 
 
-/* Escolhas de tema e tamanho do texto: botões segmentados */
 .cfg-escolha { padding: 12px 0; border-top: 1px solid var(--borda); }
 .cfg-secao h2 + .cfg-escolha { border-top: none; }
 .cfg-escolha legend { margin-bottom: 10px; font-size: 16px; font-weight: 700; }
@@ -133,11 +110,10 @@ div.cfg-item { cursor: default; }
   min-width: 96px; min-height: 44px; padding: 0 14px;
   border-radius: 0;
   font-weight: 700; color: var(--teal-escuro);
-  transition: background .2s, color .2s;
 }
 .cfg-segmentos label:hover span { background: color-mix(in srgb, var(--teal) 18%, transparent); }
 .cfg-segmentos input:checked + span { background: var(--teal-escuro); color: #fff; }
-.cfg-segmentos input:checked + span::before { content: "✓ "; white-space: pre; } /* não depende só da cor */
+.cfg-segmentos input:checked + span::before { content: "✓ "; white-space: pre; }
 .cfg-segmentos input:focus-visible + span { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 
 

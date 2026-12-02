@@ -1,15 +1,3 @@
-/* =========================================================
-   preferencias.js — guarda e aplica as configurações do usuário
-   ---------------------------------------------------------
-   Carregado no <head> SEM "defer", para aplicar fonte e contraste
-   antes de a página aparecer.
-
-   As preferências ficam só no localStorage deste navegador.
-   A tela de Configurações (js/telas/configuracoes.js) usa:
-     AACD.preferencias.PADRAO      -> valores iniciais
-     AACD.preferencias.ler()       -> preferências salvas
-     AACD.preferencias.salvar(p)   -> grava e aplica
-   ========================================================= */
 "use strict";
 
 window.AACD = window.AACD || {};
@@ -18,9 +6,8 @@ AACD.preferencias = (() => {
   const CHAVE = "aacd_preferencias";
   const raiz = document.documentElement;
 
-  // Padrões protegem o usuário: nada de marketing ligado sem ele pedir
   const PADRAO = Object.freeze({
-    fonte: "100",            // "100" | "115" | "130" (porcentagem)
+    fonte: "100",
     altoContraste: false,
     reduzirAnimacoes: false
   });
@@ -28,7 +15,7 @@ AACD.preferencias = (() => {
 
   function ler() {
     let salvas = null;
-    try { salvas = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* sem armazenamento */ }
+    try { salvas = JSON.parse(localStorage.getItem(CHAVE)); } catch {}
     const p = { ...PADRAO };
     if (salvas && typeof salvas === "object") {
       for (const chave of Object.keys(PADRAO)) {
@@ -45,7 +32,6 @@ AACD.preferencias = (() => {
     return true;
   }
 
-  // Aplica tudo como atributos no <html>; o CSS faz o resto
   function aplicar(p) {
     const atuais = { ...PADRAO, ...p };
     raiz.style.setProperty("--escala-fonte", String(Number(atuais.fonte) / 100 || 1));
@@ -53,8 +39,6 @@ AACD.preferencias = (() => {
     if (atuais.reduzirAnimacoes) raiz.dataset.movimento = "reduzido"; else delete raiz.dataset.movimento;
   }
 
-  // ===== Rótulos para leitores de tela (sempre ligado) =====
-  // Dá nome acessível a botões, links e campos que só têm ícone ou placeholder.
   const SELETOR = "button, a[href], [role='button'], input:not([type='hidden']), select, textarea";
 
   function temNomeAcessivel(el) {
@@ -71,7 +55,6 @@ AACD.preferencias = (() => {
     });
   }
 
-  // As listas são montadas por JavaScript; rotula também o que aparecer depois
   let agendado = false;
   document.addEventListener("DOMContentLoaded", () => {
     rotular();

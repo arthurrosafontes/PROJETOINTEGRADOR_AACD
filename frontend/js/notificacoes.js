@@ -49,7 +49,7 @@ AACD.notificacoes = (() => {
         await AACD.api.confirmarNotificacao(aviso.id);
         exibidos.delete(aviso.id);
       }
-    } catch { /* A próxima consulta tenta novamente. */ }
+    } catch {}
     finally { if (consultando === atual) consultando = null; }
   }
 

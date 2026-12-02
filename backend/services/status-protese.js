@@ -1,8 +1,3 @@
-// Ciclo de vida do status da prótese (o navegador nunca escolhe o status):
-//   cadastro                          -> 'Inativa'
-//   demanda criada com a prótese      -> 'Inativa' vira 'Revisão'
-//   voluntário aceita essa demanda    -> 'Revisão' vira 'Ativa'
-// Só muda se a prótese estiver no status anterior esperado; devolve true se mudou.
 const TRANSICOES_PROTESE = {
   demanda: { de: 'Inativa', para: 'Revisão' },
   aceite: { de: 'Revisão', para: 'Ativa' }

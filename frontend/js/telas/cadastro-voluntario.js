@@ -1,16 +1,11 @@
-/* =========================================================
-   telas/cadastro-voluntario.js — cadastro em 3 etapas
-   (trilha de etapas, máscaras, validações, CEP e envio)
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, digitos, mascaras, emailValido } = AACD.util;
 
   const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-  const TOTAL = 3; // etapas com campos (a 4ª é a mensagem de sucesso)
+  const TOTAL = 3;
 
-  // ---------- Validação de documentos ----------
   function cpfValido(valor) {
     const cpf = digitos(valor);
     if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -37,7 +32,6 @@
     return calc(12) === Number(c[12]) && calc(13) === Number(c[13]);
   }
 
-  // Mostra/limpa o erro de um campo (mensagem fica no <small> do aria-describedby)
   function definirErro(campo, mensagem) {
     const span = $(`${campo.id}-erro`);
     if (span) span.textContent = mensagem;
@@ -59,7 +53,6 @@
 
       UFS.forEach(uf => $("cad-uf").add(new Option(uf, uf)));
 
-      // ---------- Regras de cada etapa ----------
       const regras = {
         0: [
           ["cad-tipo", v => v !== "" || "Selecione o tipo de voluntário."],
@@ -96,7 +89,6 @@
         return !primeiroInvalido;
       }
 
-      // ---------- Navegação entre etapas ----------
       function irPara(n, focar = true) {
         etapa = n;
         erroEnvio.textContent = "";
@@ -120,18 +112,16 @@
 
       migalhas.forEach(li => li.querySelector("button").addEventListener("click", (e) => {
         const i = Number(e.currentTarget.dataset.etapa);
-        if (i < etapa) irPara(i); // só volta para etapas já concluídas
+        if (i < etapa) irPara(i);
       }));
       btnAnterior.addEventListener("click", () => irPara(etapa - 1));
 
-      // ---------- Máscaras ----------
       $("cad-telefone").addEventListener("input", e => { e.target.value = mascaras.telefone(e.target.value); });
       $("cad-cep").addEventListener("input", e => { e.target.value = mascaras.cep(e.target.value); });
       documento.addEventListener("input", e => {
         e.target.value = tipo.value === "Pessoa fisica" ? mascaras.cpf(e.target.value) : mascaras.cnpj(e.target.value);
       });
 
-      // ---------- CPF / CNPJ conforme o tipo de voluntário ----------
       tipo.addEventListener("change", () => {
         const pessoaFisica = tipo.value === "Pessoa fisica";
         documento.disabled = !tipo.value;
@@ -144,7 +134,6 @@
         definirErro(documento, "");
       });
 
-      // ---------- Preenchimento do endereço pelo CEP ----------
       const cepStatus = $("cad-cep-status");
       $("cad-cep").addEventListener("input", async (e) => {
         const cep = digitos(e.target.value);
@@ -171,7 +160,6 @@
         if (e.target.getAttribute("aria-invalid") === "true") definirErro(e.target, "");
       });
 
-      // ---------- Envio ----------
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!validarEtapa(etapa)) return;
@@ -204,7 +192,6 @@
       irPara(0, false);
     },
 
-    // Ao voltar para a tela depois de um cadastro concluído, começa de novo
     aoEntrar() {
       if (!$("cad-acoes").hidden) return;
       this.irPara(0, false);

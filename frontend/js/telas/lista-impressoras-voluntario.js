@@ -1,7 +1,3 @@
-/* =========================================================
-   telas/lista-impressoras-voluntario.js — voluntário vê as
-   impressoras cadastradas na rede e edita apenas as suas
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -85,9 +81,6 @@
     el.vazio.hidden = itens.length > 0;
   }
 
-  // ===== Modal de edição =====
-  // A lista só traz as impressoras do usuário; o servidor ainda recusa (403)
-  // a edição de impressora de outro voluntário, e a mensagem aparece no modal.
   function abrirModal(impressora) {
     impressoraEmEdicao = impressora;
     consultaCep++;
@@ -167,7 +160,6 @@
     return endereco;
   }
 
-  // Lê e valida o formulário. Retorna os campos no formato do backend ou null.
   function lerFormulario() {
     const f = el.form;
     f.querySelectorAll("[aria-invalid]").forEach(c => c.removeAttribute("aria-invalid"));
@@ -287,7 +279,7 @@
       el.form.addEventListener("submit", salvar);
       el.form.cep.addEventListener("input", buscarCep);
       el.modal.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", fecharModal));
-      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); }); // clique fora fecha
+      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); });
       el.modal.addEventListener("close", () => { impressoraEmEdicao = null; });
 
       el.lista.addEventListener("click", e => {

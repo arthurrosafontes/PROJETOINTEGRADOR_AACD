@@ -80,7 +80,6 @@ router.patch('/:id/receber', exigirAutenticacao, exigirPerfil('funcionario'), (r
     res.json({ id, status: statusPedido, demandaStatus: statusDemanda, resultado });
   } catch (erro) {
     if (c) await c.rollback().catch(() => {});
-    // Preserve uma foto possivelmente confirmada se a conexão cair durante COMMIT.
     if (arquivo && !confirmando) await fs.unlink(arquivo).catch(() => {});
     console.error('Erro ao confirmar recebimento:', erro);
     res.status(500).json({ erro: 'Falha ao confirmar o recebimento. Consulte o pedido antes de tentar novamente.' });

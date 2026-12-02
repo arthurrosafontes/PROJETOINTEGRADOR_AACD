@@ -1,7 +1,3 @@
-/* =========================================================
-   telas/lista-voluntarios.js — funcionário vê todos os voluntários
-   cadastrados, abre os detalhes, aceita os pendentes e pode remover um voluntário
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -35,7 +31,6 @@ function filtrar() {
 
     const correspondeBusca = pesquisa.includes(termo);
 
-    // Compara o status sem diferenciar letras maiúsculas/minúsculas
     const statusVoluntario = String(v.status ?? "").trim().toLowerCase();
 
     const correspondeStatus =
@@ -115,7 +110,6 @@ function filtrar() {
     el.vazio.hidden = itens.length > 0;
   }
 
-  // Enquanto estiver "Pendente" o voluntário não consegue fazer login
   async function aceitar(botao, item, voluntario) {
     const ok = await confirmar(
       `Aceitar o voluntário "${voluntario.nome}"?
@@ -195,7 +189,6 @@ O acesso e as impressoras dele também serão removidos. Essa ação não pode s
       el.contador.textContent = "Carregando voluntários...";
       try {
         voluntarios = await AACD.api.listarVoluntarios();
-        // Garante que o filtro tenha todos os status que vieram do banco
         renderizar();
       } catch {
         voluntarios = [];

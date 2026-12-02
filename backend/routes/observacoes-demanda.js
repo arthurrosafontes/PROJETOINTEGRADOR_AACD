@@ -1,5 +1,3 @@
-// A rota de publicação guarda nome, paciente, entrega etc. no campo "observacoes",
-// uma informação por linha ("Rótulo: valor"). Aqui essas linhas viram campos.
 const ROTULOS_OBS = {
   nome: 'Nome da demanda',
   paciente: 'Paciente',
@@ -19,7 +17,7 @@ function lerObservacoes(texto) {
       atual = chave;
       campos[chave] = linha.slice(ROTULOS_OBS[chave].length + 1).trim();
     } else if (atual) {
-      campos[atual] += `\n${linha}`; // texto com quebra de linha continua no campo anterior
+      campos[atual] += `\n${linha}`;
     }
   }
   return campos;

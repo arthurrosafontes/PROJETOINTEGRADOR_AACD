@@ -1,15 +1,8 @@
-/* =========================================================
-   telas/lista-demandas.js — funcionário acompanha as demandas,
-   vê os detalhes, edita as que ainda não começaram e cancela.
-   Cancelar só muda o status: o registro continua no MySQL.
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, escapar, formatarData, hojeISO, mostrarToast, confirmar, alternarDetalhes, listaDescricao } = AACD.util;
 
-  // Mesmas regras do backend (backend/routes/demandas.js)
-  // Só "Aberta" edita; nos outros status o botão é "Adicionar observação"
   const STATUS_EDITAVEIS = ["Aberta"];
   const STATUS_CANCELAVEIS = ["Rascunho", "Aberta", "Aceita", "Em produção"];
   const PESO_PRIORIDADE = { Urgente: 4, Alta: 3, Normal: 2, Baixa: 1 };
@@ -50,7 +43,6 @@
     if (el.ordenar.value === "prioridade") {
       resultado.sort((a, b) => (PESO_PRIORIDADE[b.prioridade] || 0) - (PESO_PRIORIDADE[a.prioridade] || 0) || porPrazo(a, b));
     }
-    // A ordenação escolhida desempata demandas da mesma etapa.
     resultado.sort((a, b) => (ORDEM_STATUS[a.status] ?? 7) - (ORDEM_STATUS[b.status] ?? 7));
     return resultado;
   }
@@ -162,13 +154,11 @@
     el.vazio.hidden = itens.length > 0;
   }
 
-  // ===== Editar =====
   function abrirModal(demanda) {
     idEmEdicao = demanda.id;
     const f = el.form;
     f.nome.value = demanda.nome ?? "";
     f.quantidade.value = demanda.quantidade ?? "";
-    // Se o material não estiver na lista, cria a opção para não perder o valor
     if (demanda.material && ![...f.material.options].some(o => o.value === demanda.material)) {
       f.material.add(new Option(demanda.material, demanda.material));
     }
@@ -201,7 +191,6 @@
     }
   }
 
-  // Lê e valida o formulário. Retorna os campos ou null se algo estiver errado.
   function lerFormulario() {
     const f = el.form;
     f.querySelectorAll("[aria-invalid]").forEach(c => c.removeAttribute("aria-invalid"));
@@ -253,7 +242,6 @@
     }
   }
 
-  // ===== Adicionar observação (demais status) =====
   function abrirObservacao(demanda) {
     idObservacao = demanda.id;
     el.obsTexto.value = "";
@@ -295,7 +283,6 @@
     }
   }
 
-  // ===== Cancelar (muda o status, não exclui) =====
   async function cancelar(botao, item, demanda) {
     const aviso = demanda.status === "Em produção"
       ? "\nA peça já está em produção: avise o voluntário responsável."
@@ -375,7 +362,7 @@
 
       el.form.addEventListener("submit", salvar);
       el.modal.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", fecharModal));
-      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); }); // clique fora fecha
+      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); });
       el.modal.addEventListener("close", () => { idEmEdicao = null; });
 
       el.obsModal = $("modal-observacao");

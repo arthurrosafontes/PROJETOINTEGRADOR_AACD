@@ -16,7 +16,6 @@ function pontoSemEmpate(features, corresponde) {
   return primeiro.geometry.coordinates;
 }
 
-// Chamadas feitas somente no servidor. Não logar URLs, endereços ou a chave.
 function criarCliente({ chave = process.env.ORS_API_KEY, fetchImpl = global.fetch, agora = Date.now } = {}) {
   const cache = new Map(), pendentes = new Map();
   let chamadas = [], suspensoAte = 0;
@@ -50,7 +49,6 @@ function criarCliente({ chave = process.env.ORS_API_KEY, fetchImpl = global.fetc
       const q=new URLSearchParams({text:endereco,'boundary.country':'BRA',size:'2'});
       const r=await consultar('/pelias/v1/search?'+q);
       const f=r.features?.[0], props=f?.properties, xy=f?.geometry?.coordinates;
-      // Não usar centro de cidade/CEP como se fosse endereço preciso.
       if(!props || !Number.isFinite(Number(props.confidence)) || Number(props.confidence)<0.8 || !['address','venue'].includes(props.layer) ||
         !Array.isArray(xy) || xy.length<2 || !xy.every(Number.isFinite) || Math.abs(xy[0])>180 || Math.abs(xy[1])>90) return null;
       const segundo=r.features?.[1];
@@ -73,7 +71,6 @@ function criarCliente({ chave = process.env.ORS_API_KEY, fetchImpl = global.fetc
     });
     if (pontoCep) return { xy: pontoCep, referencia: 'CEP' };
 
-    // Quando o provedor não indexa o CEP, busca a rua cadastrada com esse CEP, sem enviar o número do imóvel.
     const { logradouro, cidade, estado } = endereco;
     if (!normalizar(logradouro) || !normalizar(cidade) || !normalizar(estado)) return null;
     const texto = [logradouro, cidade, estado, formatado].join(', ');

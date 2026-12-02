@@ -1,4 +1,3 @@
-// Endereços informados pelo responsável pelo projeto. Não presumir coordenadas.
 module.exports = [
   { id: 'ibirapuera', nome: 'AACD Ibirapuera', endereco: 'Avenida Professor Ascendino Reis, 724, São Paulo, SP, 04027-000, Brasil', aliases: ['AACD Ibirapuera (Sede)'] },
   { id: 'mooca', nome: 'AACD Mooca', endereco: 'Rua Taquari, 549, São Paulo, SP, 03166-000, Brasil' },

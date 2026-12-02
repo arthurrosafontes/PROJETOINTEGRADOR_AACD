@@ -8,8 +8,6 @@ const { mudarStatusProtese } = require('../services/status-protese');
 const materialAacd = require('./material-aacd');
 const notificacoes = require('../services/notificacoes');
 
-// OBJETIVO 14 — Listar pedidos disponíveis para voluntários
-
 router.get('/api/disponiveis', ...somenteVoluntario, async (req, res) => {
   try {
     const [linhas] = await pool.execute(`
@@ -55,8 +53,6 @@ router.get('/api/disponiveis', ...somenteVoluntario, async (req, res) => {
     });
   }
 });
-
-// OBJETIVO 14 — Aceitar pedido disponível
 
 router.patch('/api/disponiveis/:id/aceitar', ...somenteVoluntario, async (req, res) => {
   const idDemanda = Number(req.params.id);
@@ -148,7 +144,6 @@ if (typeof doacaoMaterial !== 'boolean') {
       });
     }
 
-    // Revalidar no servidor; não confiar no ranking anterior nem no navegador.
     const equipamentoAtual = await FichaImpressora.findOne({ _id: idImpressora, id_voluntario: idVoluntario }).lean();
     const compatibilidade = equipamentoAtual && avaliarCompatibilidade(demanda, equipamentoAtual);
     if (!compatibilidade?.compativel) {
@@ -158,7 +153,6 @@ if (typeof doacaoMaterial !== 'boolean') {
         : 'A impressora não está mais disponível para este voluntário.' });
     }
 
-    // Verificar se já existe um pedido ativo para essa demanda
     const [pedidosExistentes] = await conexao.execute(
       `SELECT id_pedido
        FROM pedido_producao

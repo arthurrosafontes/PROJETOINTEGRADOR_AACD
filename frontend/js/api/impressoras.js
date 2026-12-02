@@ -20,21 +20,15 @@
   }
 
   Object.assign(AACD.api, {
-    // Consulta somente impressoras pertencentes ao voluntário logado.
     listarMinhasImpressoras: () => requisitar("/impressoras", {
       comCookie: true,
       erroPadrao: "Não foi possível carregar suas impressoras."
     }),
-    // ----- Voluntário: cadastrar impressora -----
     cadastrarImpressora: (dados) => requisitar("/impressoras", {
       metodo: "POST", corpo: dados, comCookie: true,
       erroPadrao: "Não foi possível cadastrar a impressora."
     }),
 
-    // ----- Voluntário: lista das impressoras que ELE cadastrou -----
-    // Formato: { id, nome, marca, modelo, tecnologia, bico, largura, profundidade, altura,
-    //            diametroFilamento, tempBico, materiais, cidade, estado, status, obs,
-    //            cadastro, atualizacao }
     listarImpressorasVoluntario: async () => {
       const impressoras = await requisitar("/impressoras", {
         comCookie: true,
@@ -43,7 +37,6 @@
       return impressoras.map(i => {
         const endereco = i.localizacao?.endereco || {};
         const obs = i.observacoes || "";
-        // Cadastros antigos guardavam o bairro no início das observações.
         const legado = endereco.bairro == null ? obs.match(/^Bairro: ([^|]+)(?:\|\s*|$)/) : null;
         const bairroLegado = legado?.[1].trim() || "";
         return {
@@ -73,10 +66,6 @@
       erroPadrao: "Não foi possível salvar as alterações."
     }),
 
-    // ----- Funcionário: impressoras -----
-    // Formato: { id, modelo, tecnologia, bico, largura, profundidade, altura, materiais, obs,
-    //            cadastro, voluntarioId, voluntarioNome, voluntarioCidade, voluntarioStatus,
-    //            voluntarioEmail, voluntarioTelefone }
     listarImpressoras: async () => {
       const impressoras = await requisitar("/funcionario/impressoras", {
         comCookie: true,

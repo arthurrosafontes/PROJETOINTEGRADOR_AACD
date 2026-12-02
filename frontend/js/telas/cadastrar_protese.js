@@ -1,22 +1,7 @@
-// =====================================================
-// TELA: Cadastro de demanda (frontend)
-// Este arquivo só cuida da tela. As próteses cadastradas e a
-// publicação da demanda passam pela API (backend/server.js).
-// O rascunho continua no navegador (localStorage), porque é
-// só de quem está preenchendo.
-// =====================================================
-
-// Endereço da API. Troque se o backend rodar em outra porta/servidor.
 const API_URL = "http://localhost:3000/api";
 
-// ===== PRÓTESES JÁ CADASTRADAS =====
-// Vêm da API. Formato de cada uma:
-// { id, codigo, nome, tipo, regiao, filamento, bico, largura, profundidade, altura, horas, minutos }
-// (bico, horas e minutos podem vir null: o banco ainda não guarda esses dados)
 let protesesCadastradas = [];
 
-// ===== CONFIGURAÇÃO DAS ETAPAS =====
-// Cada etapa lista os campos obrigatórios que precisam ser validados antes de avançar.
 const etapasConfig = [
   { nome: "Identificação da Demanda", campos: ["nome", "quantidade"] },
   { nome: "Informações Gerais", campos: ["tipo", "regiao", "paciente", "prioridade"] },
@@ -36,10 +21,9 @@ const camposRascunho = [
 const camposMedida = ["largura", "profundidade", "altura"];
 
 let etapaAtual = 0;
-let etapaMaxima = 0; // etapa mais avançada que o usuário já alcançou
+let etapaMaxima = 0;
 let publicando = false;
 
-// ===== ELEMENTOS =====
 const form = document.getElementById("formDemanda");
 const passos = document.querySelectorAll(".passo");
 const botoesEtapa = document.querySelectorAll(".etapa");
@@ -49,7 +33,6 @@ const btnCancelar = document.getElementById("btnCancelar");
 const toast = document.getElementById("toast");
 const selectProtese = document.getElementById("protese");
 
-// ===== CHAMADAS À API =====
 async function buscarProteses() {
   const resposta = await fetch(`${API_URL}/proteses`);
   if (!resposta.ok) throw new Error("Não foi possível carregar as próteses.");
@@ -64,10 +47,9 @@ async function enviarDemanda(demanda) {
   });
   const dados = await resposta.json();
   if (!resposta.ok) throw new Error(dados.erro || "Não foi possível publicar a demanda.");
-  return dados; // demanda salva, já com id
+  return dados;
 }
 
-// ===== FUNÇÕES =====
 function valor(id) {
   return document.getElementById(id).value.trim();
 }
@@ -94,7 +76,6 @@ function campoValido(id) {
   if (camposMedida.includes(id) && ok) ok = Number(campo.value) > 0;
   if (id === "prazo" && ok) ok = campo.value >= hojeISO();
 
-  // Tempo estimado: horas + minutos (o campo "tempoHoras" valida os dois)
   if (id === "tempoHoras") {
     const h = Number(campo.value);
     const m = Number(document.getElementById("tempoMinutos").value) || 0;
@@ -136,7 +117,6 @@ function irParaEtapa(indice) {
   if (primeiroCampo) primeiroCampo.focus();
 }
 
-// ===== PRÓTESES CADASTRADAS =====
 function carregarProteses() {
   const atual = selectProtese.value;
   selectProtese.innerHTML = '<option value="">Selecione uma prótese cadastrada</option>';
@@ -149,8 +129,6 @@ function carregarProteses() {
   selectProtese.value = atual;
 }
 
-// Coloca um valor num campo. Se for um <select> que não tem essa opção
-// (ex: região "Cotovelo" vinda do banco), a opção é criada na hora.
 function definirCampo(id, valorNovo) {
   const campo = document.getElementById(id);
   const texto = valorNovo === null || valorNovo === undefined ? "" : String(valorNovo);
@@ -167,7 +145,6 @@ function definirCampo(id, valorNovo) {
   campo.closest(".campo").classList.remove("invalido");
 }
 
-// Preenche os campos da peça com os dados da prótese escolhida (tudo continua editável)
 function preencherComProtese(id) {
   const p = protesesCadastradas.find(item => String(item.id) === String(id));
   if (!p) return;
@@ -184,7 +161,6 @@ function preencherComProtese(id) {
 
   if (!valor("nome")) document.getElementById("nome").value = `Demanda – ${p.nome}`;
 
-  // O banco ainda não guarda bico nem tempo de impressão: avisa o que falta preencher
   const faltam = [];
   if (p.bico === null || p.bico === undefined) faltam.push("bico");
   if (p.horas === null || p.horas === undefined) faltam.push("tempo de impressão");
@@ -193,7 +169,6 @@ function preencherComProtese(id) {
     : `Dados de "${p.nome}" preenchidos.`);
 }
 
-// Junta os dados do formulário. O id e a data de criação quem define é a API.
 function montarDemanda() {
   const arquivo = document.getElementById("arquivo").files[0];
   return {
@@ -208,11 +183,11 @@ function montarDemanda() {
     observacoes: valor("observacoes"),
     impressao: {
       filamento: valor("filamento"),
-      bico: Number(valor("bico")),            // mm
-      largura: Number(valor("largura")),      // mm
-      profundidade: Number(valor("profundidade")), // mm
-      altura: Number(valor("altura")),        // mm
-      tempoEstimadoMin: tempoTotalMin(),      // minutos por unidade
+      bico: Number(valor("bico")),
+      largura: Number(valor("largura")),
+      profundidade: Number(valor("profundidade")),
+      altura: Number(valor("altura")),
+      tempoEstimadoMin: tempoTotalMin(),
     },
     entrega: {
       prazo: valor("prazo"),
@@ -224,7 +199,6 @@ function montarDemanda() {
   };
 }
 
-// ===== RASCUNHO (fica só neste navegador) =====
 function salvarRascunho() {
   const rascunho = { etapa: etapaMaxima };
   camposRascunho.forEach(id => rascunho[id] = document.getElementById(id).value);
@@ -254,7 +228,6 @@ function apagarRascunho() {
   try { localStorage.removeItem("rascunhoDemanda"); } catch (e) {}
 }
 
-// ===== PUBLICAR =====
 async function publicar() {
   if (publicando) return;
   publicando = true;
@@ -279,7 +252,6 @@ async function publicar() {
   }
 }
 
-// Mostra um aviso rápido na parte de baixo da tela. Ex: mostrarToast("Salvo!");
 function mostrarToast(mensagem) {
   toast.textContent = mensagem;
   toast.classList.add("visivel");
@@ -287,7 +259,6 @@ function mostrarToast(mensagem) {
   toast._timer = setTimeout(() => toast.classList.remove("visivel"), 2500);
 }
 
-// ===== EVENTOS DO FORMULÁRIO =====
 btnProximo.addEventListener("click", () => {
   if (!validarEtapa(etapaAtual)) return;
   if (etapaAtual === etapasConfig.length - 1) publicar();
@@ -296,13 +267,11 @@ btnProximo.addEventListener("click", () => {
 
 btnRascunho.addEventListener("click", salvarRascunho);
 
-// Na primeira etapa "Cancelar" volta para o hub; nas outras vira "Voltar"
 btnCancelar.addEventListener("click", () => {
   if (etapaAtual > 0) irParaEtapa(etapaAtual - 1);
   else window.location.href = "/frontend/HUB_FUNCIONARIO/tela_hub_funcionario.html";
 });
 
-// Clicar no nome da etapa (só nas que já foram alcançadas)
 botoesEtapa.forEach(botao => {
   botao.addEventListener("click", () => {
     const destino = Number(botao.dataset.etapa);
@@ -312,7 +281,6 @@ botoesEtapa.forEach(botao => {
   });
 });
 
-// Enter avança para a próxima etapa (menos dentro de textarea)
 form.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "file") {
     e.preventDefault();
@@ -320,16 +288,13 @@ form.addEventListener("keydown", e => {
   }
 });
 
-// Remove o aviso de erro assim que o usuário corrige o campo
 form.addEventListener("input", e => {
   const container = e.target.closest(".campo");
   if (container && container.classList.contains("invalido")) {
-    // horas e minutos são validados juntos pelo campo "tempoHoras"
     campoValido(e.target.id === "tempoMinutos" ? "tempoHoras" : e.target.id);
   }
 });
 
-// Ao escolher uma prótese cadastrada, preenche os dados da peça
 selectProtese.addEventListener("change", () => preencherComProtese(selectProtese.value));
 
 // Código do paciente sempre em maiúsculo
@@ -340,7 +305,6 @@ document.getElementById("paciente").addEventListener("input", e => {
 // Não deixa escolher prazo no passado
 document.getElementById("prazo").min = hojeISO();
 
-// ===== DROPDOWNS DA NAVBAR =====
 document.querySelectorAll(".dropdown > button").forEach(botao => {
   botao.addEventListener("click", e => {
     e.stopPropagation();
@@ -361,14 +325,13 @@ document.getElementById("menuToggle").addEventListener("click", e => {
   document.getElementById("menu").classList.toggle("aberto");
 });
 
-// ===== INICIAR =====
 async function iniciar() {
   try {
     protesesCadastradas = await buscarProteses();
   } catch (erro) {
     mostrarToast("Não foi possível carregar as próteses cadastradas.");
   }
-  carregarProteses();   // o rascunho pode ter uma prótese escolhida, então carrega antes
+  carregarProteses();
   carregarRascunho();
   irParaEtapa(0);
 }

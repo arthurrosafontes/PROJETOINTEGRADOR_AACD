@@ -29,7 +29,6 @@ async function bloquearConta(conexao, id) {
     return conta;
 }
 
-// Uma criação de impressora ou foto não pode atravessar o encerramento do acesso.
 async function comContaAtiva(id, operacao) {
     return transacao(async conexao => {
         const conta = await bloquearConta(conexao, id);
@@ -56,7 +55,6 @@ async function vinculos(conexao, usuario) {
 }
 
 async function solicitar(usuario, senha) {
-    // Compara antes de adquirir o bloqueio e verifica novamente o hash dentro da transação.
     const [[atual]] = await pool.execute('SELECT senha_hash FROM usuario WHERE id_usuario = ? AND status = ?', [usuario, 'Ativo']);
     if (!atual || !(await bcrypt.compare(senha, atual.senha_hash))) return null;
     return transacao(async conexao => {
@@ -88,7 +86,6 @@ async function limpar(protocolo) {
             for (const extensao of ['jpg', 'png']) {
                 await fs.rm(path.join(pastaPerfil, `${id}.${extensao}`), { force: true });
             }
-            // Os aceites são removidos pela FK do usuário. As preferências e a fila não têm FK.
             await conexao.execute('DELETE FROM preferencia_notificacao WHERE id_usuario = ?', [id]);
             await conexao.execute('DELETE FROM notificacao WHERE id_usuario = ?', [id]);
             await conexao.execute('DELETE FROM voluntario WHERE id_usuario = ?', [id]);

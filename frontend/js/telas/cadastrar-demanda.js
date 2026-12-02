@@ -1,14 +1,8 @@
-/* =========================================================
-   telas/cadastrar-demanda.js — nova demanda em 4 etapas
-   As próteses cadastradas e a publicação passam pela API.
-   O rascunho fica só no navegador (localStorage).
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, hojeISO, mostrarToast, armazenamento } = AACD.util;
 
-  // Campos obrigatórios de cada etapa (ids sem o prefixo "cd-")
   const etapasConfig = [
     ["nome", "quantidade"],
     ["tipo", "regiao", "paciente", "prioridade"],
@@ -31,7 +25,6 @@
   let etapaAtual = 0;
   let etapaMaxima = 0;
   let publicando = false;
-  // Só a assinatura do formulário e a chave da tentativa ficam na sessão da aba.
   const CHAVE_TENTATIVA = "aacd.publicacaoPendente";
   let tentativaEmMemoria = null;
 
@@ -107,10 +100,6 @@
     if (primeiro) primeiro.focus();
   }
 
-  // ===== Próteses cadastradas =====
-
-  // Converte a linha da tabela "protese" (MySQL) para o formato usado na tela.
-  // O MySQL devolve DECIMAL como texto e usa nomes de coluna diferentes.
   const numeroOuNulo = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
   function normalizarProtese(p) {
     return {
@@ -119,13 +108,12 @@
       nome: p.nome,
       tipo: p.tipo,
       regiao: p.regiao_corpo ?? p.regiao,
-      // "TPU (flexível)" no banco → "TPU" no <select>
       filamento: String(p.material_recomendado ?? p.filamento ?? "").replace(/\s*\(.*\)\s*$/, ""),
-      bico: numeroOuNulo(p.bico),       // ainda não existe no banco
+      bico: numeroOuNulo(p.bico),
       largura: numeroOuNulo(p.largura),
       profundidade: numeroOuNulo(p.profundidade),
       altura: numeroOuNulo(p.altura),
-      horas: numeroOuNulo(p.horas),     // ainda não existe no banco
+      horas: numeroOuNulo(p.horas),
       minutos: numeroOuNulo(p.minutos)
     };
   }
@@ -137,7 +125,6 @@
     el.protese.value = atual;
   }
 
-  // Coloca um valor num campo. Se o <select> não tiver a opção, ela é criada.
   function definirCampo(id, valorNovo) {
     const entrada = campo(id);
     const texto = valorNovo === null || valorNovo === undefined ? "" : String(valorNovo);
@@ -149,7 +136,6 @@
     entrada.removeAttribute("aria-invalid");
   }
 
-  // Preenche os dados da peça com a prótese escolhida (tudo continua editável)
   function preencherComProtese(id) {
     const p = protesesCadastradas.find(item => String(item.id) === String(id));
     if (!p) return;
@@ -165,7 +151,6 @@
     definirCampo("tempo-minutos", p.minutos);
     if (!valor("nome")) campo("nome").value = `Demanda – ${p.nome}`;
 
-    // O banco ainda não guarda bico nem tempo de impressão: avisa o que falta
     const faltam = [];
     if (p.bico === null || p.bico === undefined) faltam.push("bico");
     if (p.horas === null || p.horas === undefined) faltam.push("tempo de impressão");
@@ -205,7 +190,6 @@
     };
   }
 
-  // ===== Rascunho =====
   function salvarRascunho() {
     const rascunho = { etapa: etapaMaxima };
     camposRascunho.forEach(id => { rascunho[id] = campo(id).value; });
@@ -220,7 +204,6 @@
     mostrarToast("Rascunho carregado.");
   }
 
-  // ===== Publicar =====
   async function publicar() {
     if (publicando) return;
     publicando = true;
@@ -274,7 +257,6 @@
         irParaEtapa(destino);
       }));
 
-      // Corrigiu o campo? some o erro (horas e minutos validam juntos)
       el.form.addEventListener("input", e => {
         const recipiente = e.target.closest(".campo");
         if (!recipiente || !recipiente.classList.contains("invalido")) return;
@@ -294,7 +276,7 @@
         $('unidades-aacd').replaceChildren(...unidades.map(u => new Option(u.endereco, u.nome)));
       } catch { mostrarToast('Não foi possível carregar as unidades. Informe o nome da unidade AACD.', true); }
 
-      campo("prazo").min = hojeISO(); // não deixa escolher prazo no passado
+      campo("prazo").min = hojeISO();
       try {
         const bruto = await AACD.api.listarProteses();
         protesesCadastradas = bruto.map(normalizarProtese);
@@ -302,7 +284,6 @@
         mostrarToast("Não foi possível carregar as próteses cadastradas.", true);
       }
       carregarProteses();
-      // O rascunho é carregado só na primeira visita (depois a tela mantém o que foi digitado)
       if (!rascunhoVerificado) {
         rascunhoVerificado = true;
         carregarRascunho();

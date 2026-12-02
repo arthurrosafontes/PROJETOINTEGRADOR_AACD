@@ -1,7 +1,3 @@
-/* =========================================================
-   telas/cadastrar-protese.js — funcionário cadastra uma prótese
-   em 4 etapas. Os campos seguem a tabela "protese" do MySQL.
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -17,10 +13,10 @@
   const ULTIMA = etapasConfig.length - 1;
   const OBRIGATORIOS = ["nome", "tipo"];
   const EXTENSOES_3D = [".stl", ".obj", ".3mf"];
-  const TAMANHO_MAX_ARQUIVO = 50 * 1024 * 1024; // 50 MB (mesmo limite do servidor)
+  const TAMANHO_MAX_ARQUIVO = 50 * 1024 * 1024;
 
   let etapaAtual = 0;
-  let etapaMaxima = 0; // etapa mais avançada que o usuário já alcançou
+  let etapaMaxima = 0;
   let enviando = false;
   const el = {};
 
@@ -34,8 +30,6 @@
     entrada.setAttribute("aria-invalid", String(temErro));
   }
 
-  // Obrigatórios precisam estar preenchidos; números opcionais só são
-  // validados quando preenchidos (respeitando os limites do banco)
   function campoValido(id) {
     const entrada = campo(id);
     const texto = entrada.value.trim();
@@ -123,9 +117,6 @@
       ]);
   }
 
-  // Nomes iguais aos das colunas da tabela "protese". O status não vai:
-  // toda prótese nasce "Inativa" e quem muda é o servidor (demanda → Revisão,
-  // voluntário aceita → Ativa). O arquivo 3D é enviado à parte.
   function montarProtese() {
     return {
       nome: valor("nome"),
@@ -148,7 +139,6 @@
 
   async function cadastrar() {
     if (enviando) return;
-    // Revalida tudo antes de enviar (o usuário pode ter pulado etapas pelo breadcrumb)
     for (let i = 0; i < ULTIMA; i++) {
       if (!etapasConfig[i].campos.every(campoValido)) { irParaEtapa(i); validarEtapa(i); return; }
     }
@@ -198,7 +188,6 @@
 
       el.btnVoltar.addEventListener("click", () => etapaAtual > 0 && irParaEtapa(etapaAtual - 1));
 
-      // Clicar no nome da etapa no breadcrumb (só nas já alcançadas)
       el.botoesEtapa.forEach(botao => botao.addEventListener("click", () => {
         const destino = Number(botao.dataset.etapa);
         if (destino > etapaMaxima) return;
@@ -212,8 +201,6 @@
         if (botao) irParaEtapa(Number(botao.dataset.ir));
       });
 
-      // Corrigiu o campo? some o erro.
-      // ("change" cobre o seletor de arquivo, que nem todo navegador avisa com "input")
       const revalidar = e => {
         const recipiente = e.target.closest(".campo");
         if (recipiente && recipiente.classList.contains("invalido")) campoValido(e.target.id.replace(/^cp-/, ""));

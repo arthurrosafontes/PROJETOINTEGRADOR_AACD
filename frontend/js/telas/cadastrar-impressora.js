@@ -1,14 +1,8 @@
-/* =========================================================
-   telas/cadastrar-impressora.js — cadastro em 5 etapas
-   A impressora é enviada ao backend e salva no MongoDB Atlas.
-   O proprietário é definido exclusivamente pela sessão autenticada.
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, escapar, mostrarToast, mascaras } = AACD.util;
 
-  // Campos obrigatórios de cada etapa (ids sem o prefixo "ci-")
   const etapasConfig = [
     { nome: "Identificação", campos: ["nome", "marca", "modelo", "tecnologia"] },
     { nome: "Endereço", campos: ["cep", "rua", "numero", "bairro", "cidade", "estado"] },
@@ -19,7 +13,7 @@
   const ULTIMA = etapasConfig.length - 1;
 
   let etapaAtual = 0;
-  let etapaMaxima = 0; // etapa mais avançada que o usuário já alcançou
+  let etapaMaxima = 0;
   const el = {};
 
   const campo = (id) => $(`ci-${id}`);
@@ -49,7 +43,6 @@
       if (!campoValido(id) && !primeiroInvalido) primeiroInvalido = campo(id);
     });
 
-    // Na etapa de filamento, pelo menos um material precisa estar marcado
     if (indice === 3) {
       const temMaterial = materiaisSelecionados().length > 0;
       el.erroMateriais.classList.toggle("visivel", !temMaterial);
@@ -121,8 +114,6 @@
       ]);
   }
 
-  // Adapta os IDs do formulário para os campos do modelo Mongoose atual.
-  // NÃO envia id_voluntario: o backend obtém o proprietário da sessão.
   function montarImpressora() {
     const diametro = Number(valor("diametro-filamento"));
     return {
@@ -162,8 +153,6 @@
   let enviando = false;
   async function cadastrar() {
     if (enviando) return;
-    // O schema atual exige filamento e bico. Outras tecnologias exigem
-    // revisão conjunta do formulário e da modelagem antes de habilitar.
     if (valor("tecnologia") !== "FDM" || materiaisSelecionados().includes("Resina") ||
         !Number.isFinite(Number(valor("diametro-filamento"))) || Number(valor("diametro-filamento")) <= 0) {
       mostrarToast("Neste momento, cadastre apenas impressoras FDM com filamento e bico.", true);
@@ -197,7 +186,6 @@
     irParaEtapa(0);
   }
 
-  // Busca de CEP (ViaCEP). Sem internet, o usuário preenche à mão.
   async function buscarCep() {
     const cep = valor("cep").replace(/\D/g, "");
     if (cep.length !== 8) return;
@@ -209,7 +197,7 @@
         if (texto) { campo(id).value = texto; marcarErro(campo(id), false); }
       });
       campo("numero").focus();
-    } catch { /* sem conexão: preenchimento manual */ }
+    } catch {}
   }
 
   AACD.telas["tela-cadastrar-impressora"] = {

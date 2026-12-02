@@ -7,12 +7,9 @@ const pool = require('../config/mysql');
 const { pastaProteses } = require('../config/caminhos');
 const { somenteFuncionario } = require('../middleware/autenticacao');
 
-// Cadastro de prótese pelo funcionário (tabela "protese" do MySQL)
 const TIPOS_PROTESE = ['Prótese', 'Órtese', 'Componente'];
 const MATERIAIS_PROTESE = ['PLA', 'PETG', 'TPU (flexível)', 'ABS', 'ASA', 'Nylon'];
 
-// Upload do arquivo 3D da prótese (.stl, .obj ou .3mf, até 50 MB).
-// Fica em uploads/proteses com nome gerado; a coluna arquivo_3d guarda esse caminho.
 fs.mkdirSync(pastaProteses, { recursive: true });
 const EXTENSOES_3D = ['.stl', '.obj', '.3mf'];
 const uploadArquivo3d = multer({
@@ -30,7 +27,6 @@ const uploadArquivo3d = multer({
   }
 }).single('arquivo_3d');
 
-// Roda o multer e transforma erros de upload em resposta 400
 function receberArquivo3d(req, res, next) {
   uploadArquivo3d(req, res, erro => {
     if (!erro) return next();
@@ -42,20 +38,17 @@ function receberArquivo3d(req, res, next) {
 }
 
 router.post('/api/funcionario/proteses', ...somenteFuncionario, receberArquivo3d, async (req, res) => {
-  // Se o cadastro falhar, o arquivo enviado não deve ficar órfão na pasta
   const descartarArquivo = () => req.file && fs.promises.unlink(req.file.path).catch(() => {});
   const d = req.body;
   if (!d || typeof d !== 'object' || Array.isArray(d)) {
     return res.status(400).json({ erro: 'Dados da prótese inválidos.' });
   }
 
-  // Texto opcional: vazio vira NULL; acima do limite da coluna é erro
   const texto = (campo, limite) => {
     const v = String(d[campo] ?? '').trim();
     if (limite && v.length > limite) throw new Error(`O campo ${campo} excede ${limite} caracteres.`);
     return v || null;
   };
-  // Número opcional dentro do intervalo aceito pela coluna
   const numero = (campo, min, max, inteiro = false) => {
     if (d[campo] === null || d[campo] === undefined || d[campo] === '') return null;
     const n = Number(d[campo]);
@@ -79,7 +72,6 @@ router.post('/api/funcionario/proteses', ...somenteFuncionario, receberArquivo3d
       numero('largura', 0.01, 999999.99), numero('profundidade', 0.01, 999999.99), numero('altura', 0.01, 999999.99),
       req.file ? `uploads/proteses/${req.file.filename}` : null,
       numero('altura_camada', 0.01, 99.99), numero('infill', 0, 100, true),
-      // Pode vir como booleano (JSON) ou texto "true"/"false" (multipart)
       d.necessita_suporte === true || d.necessita_suporte === 'true' ? 1 : 0,
       texto('orientacoes_impressao'), texto('observacoes'),
       texto('versao', 20), 'Inativa'

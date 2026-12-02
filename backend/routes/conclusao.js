@@ -15,7 +15,6 @@ const receber = multer({
   limits: { files: 5, fileSize: 5 * 1024 * 1024, fields: 4, fieldSize: 8192, parts: 10 }
 }).array('fotos', 5);
 
-// Usada pelas duas consultas de pedidos; retorna somente IDs públicos das fotos.
 const camposConclusao = `IF(pp.data_conclusao IS NULL, NULL, JSON_OBJECT(
   'material', pp.material_utilizado, 'gramas', pp.peso_utilizado_gramas,
   'minutos', ROUND(pp.tempo_real_horas * 60), 'observacoes', pp.observacoes_voluntario,
@@ -83,7 +82,6 @@ router.patch('/:id/finalizar', exigirAutenticacao, exigirPerfil('voluntario'), (
     res.json({ id, status: 'Aguardando envio' });
   } catch (erro) {
     if (conexao) await conexao.rollback().catch(() => {});
-    // Em caso de perda de conexão durante COMMIT, preserve os arquivos possivelmente vinculados.
     if (!confirmando) await Promise.allSettled(gravadas.map(f => fs.unlink(f)));
     console.error('Erro na conclusão da impressão:', erro);
     res.status(500).json({ erro: 'Falha ao confirmar a conclusão. Consulte o pedido antes de tentar novamente.' });

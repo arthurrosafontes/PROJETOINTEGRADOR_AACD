@@ -1,7 +1,3 @@
-/* =========================================================
-   telas/pedidos-aceitos.js — pedidos aceitos e recusados
-   status: "Pendente" | "Em produção" | "Concluído" | "Recusado"
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -79,7 +75,6 @@ const classeStatus = {
     const itens = filtrar();
     el.lista.innerHTML = itens.map(p => {
       const id = escapar(p.id);
-      // "Aceitar" e "Recusar" só aparecem nos pedidos pendentes
       return `
       <li class="card cartao-item cartao-item--tres cartao-item--grande" data-id="${id}">
         <article aria-labelledby="pa-titulo-${id}">

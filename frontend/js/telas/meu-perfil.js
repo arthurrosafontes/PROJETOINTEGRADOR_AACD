@@ -1,12 +1,8 @@
-/* =========================================================
-   telas/meu-perfil.js — mostra os dados da conta e troca a foto de perfil
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, escapar, mascaras, mostrarToast } = AACD.util;
 
-  // Lista de [rótulo, valor] de acordo com o tipo de conta
   function dadosDaConta(u) {
     const dados = [
       ["Nome", u.nome],
@@ -34,7 +30,6 @@
     return dados;
   }
 
-  // Mostra a foto salva no servidor (sem foto, fica só o círculo vazio)
   function mostrarFoto(temFoto) {
     if (temFoto) $("perfil-foto").src = AACD.api.urlFotoPerfil();
     else $("perfil-foto").removeAttribute("src");
@@ -42,7 +37,7 @@
 
   async function trocarFoto(e) {
     const arquivo = e.target.files[0];
-    e.target.value = ""; // permite escolher o mesmo arquivo de novo
+    e.target.value = "";
     if (!arquivo) return;
     try {
       await AACD.api.enviarFotoPerfil(arquivo);
@@ -62,7 +57,6 @@
     async aoEntrar() {
       try {
         const usuario = await AACD.api.meuPerfil();
-        // escapar() impede que um texto vindo do banco vire HTML na tela
         $("perfil-dados").innerHTML = dadosDaConta(usuario)
           .map(([rotulo, valor]) => `<dt>${rotulo}</dt><dd>${escapar(valor || "-")}</dd>`)
           .join("");

@@ -17,7 +17,6 @@ function cpfValido(cpf) {
 
 function cnpjValido(cnpj) {
   if (!/^\d{14}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
-  // Validação do CNPJ numérico tradicional (14 dígitos).
   const digito = (parte, pesos) => {
     const soma = [...parte].reduce((total, n, i) => total + Number(n) * pesos[i], 0);
     const resto = soma % 11;
@@ -115,7 +114,6 @@ async function cadastrarVoluntario(req, res) {
   }
 }
 
-// Funcionário: lista todos os voluntários cadastrados (sem dados de senha)
 async function listarVoluntarios(req, res) {
   try {
     const [linhas] = await pool.query(
@@ -153,7 +151,6 @@ async function listarVoluntarios(req, res) {
   }
 }
 
-// Funcionário: aceita um voluntário pendente. Só depois disso ele consegue fazer login.
 async function aceitarVoluntario(req, res) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: 'ID de voluntário inválido.' });
@@ -176,8 +173,6 @@ async function aceitarVoluntario(req, res) {
   }
 }
 
-// Funcionário: remove o voluntário, o usuário dele e as impressoras cadastradas
-// Reprova um voluntário sem excluir seus dados
 async function removerVoluntario(req, res) {
   const id = Number(req.params.id);
 
