@@ -1,0 +1,198 @@
+/* ===== 1. VARIÁVEIS E BASE ===== */
+:root {
+  --teal: #1cb0b0;
+  --teal-escuro: #138482;
+  --teal-profundo: #0f7f7e;
+  --teal-titulo: #1f5f60;
+  --teal-claro: #e6f6f6;
+  --vermelho: #e12a44;
+  --branco: #fff;
+  --texto: #1d1d1d;
+  --texto-suave: #5f6464;
+  --borda: #e2e8e8;
+  --borda-forte: #cfd6d6;
+  --placeholder: #8a8a8a;
+  --sombra: 0 4px 6px rgba(0, 0, 0, .25);
+
+  --alta: #d93838;
+  --media: #b77f0e;
+  --baixa: #2e8a52;
+  --ativo: #2e8a52;
+  --pendente: #b77f0e;
+  --inativo: #7d8686;
+
+  --pendente-fundo: #fdf3cf;  --pendente-texto: #7a5800;
+  --producao-fundo: #e3edfb;  --producao-texto: #2b5aa8;
+  --concluido-fundo: #dff3e6; --concluido-texto: #237a46;
+  --recusado-fundo: #fdecec;  --recusado-texto: #b42323;
+  --resina-fundo: #f1e6fb;    --resina-texto: #6a3a9c;
+
+  --perigo: #c62828;
+  --perigo-claro: #fdecec;
+  --atrasado: #d32f2f;
+  --amarelo: #f5cf3c;
+  --amarelo-claro: #ffe680;
+
+  --fonte-titulos: "Inter", Arial, sans-serif;
+  --fonte-app: "Lato", Arial, sans-serif;
+  --altura-barra: 86px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--fonte-titulos);
+  color: var(--texto);
+  background: var(--branco);
+  overflow-x: hidden;
+}
+body[data-area="voluntario"],
+body[data-area="funcionario"] { font-family: var(--fonte-app); }
+
+img, picture { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+ul[class], ol[class] { list-style: none; }
+fieldset { border: none; min-width: 0; }
+[hidden] { display: none !important; }
+
+/* Compatibilidade com o Bootstrap: o "reboot" dele adiciona margens, tamanhos de
+   título e float na legend. Aqui voltamos ao comportamento original do projeto,
+   sem impedir o uso das classes do Bootstrap (.btn, .row, .mb-3, .h1 etc.). */
+body { line-height: normal; }
+p, ul, ol, dl, dd, blockquote, figure,
+h1, h2, h3, h4, h5, h6 { margin: 0; }
+ul, ol { padding: 0; }
+h1, h2, h3, h4, h5, h6 { font-size: revert; font-weight: revert; line-height: revert; color: inherit; }
+legend { float: none; width: auto; margin: 0; font-size: revert; line-height: inherit; }
+label { display: inline; }
+
+:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+
+/* ===== 2. UTILITÁRIOS ===== */
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular-conteudo {
+  position: fixed;
+  top: 8px; left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--texto);
+  color: var(--branco);
+  font-weight: 700;
+  transform: translateY(-150%);
+  transition: transform .2s;
+}
+.pular-conteudo:focus { transform: none; }
+
+.aviso-noscript {
+  padding: 16px;
+  background: var(--vermelho);
+  color: var(--branco);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ===== 3. BARRA DE NAVEGAÇÃO ===== */
+.barra {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--altura-barra);
+  padding: 0 50px 0 20px;
+  background: var(--teal);
+}
+.barra__logo { flex-shrink: 0; margin-right: 36px; }
+.barra__logo img { width: auto; height: 34px; }
+.barra__alternar-menu { display: none; font-size: 26px; color: var(--branco); padding: 6px 10px; }
+
+.menu { display: flex; align-items: center; gap: 48px; }
+.menu__item { position: relative; }
+.menu__botao,
+.menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 17px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.menu__botao:hover, .menu__link:hover,
+.menu__link[aria-current="page"] { color: var(--branco); }
+.menu > .menu__item > .menu__botao::after,
+.usuario__botao::after {
+  content: "▼";
+  font-size: 11px;
+  transition: transform .2s;
+}
+.menu__botao[aria-expanded="true"]::after { transform: rotate(180deg); }
+
+.submenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px 0;
+  background: var(--branco);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+  animation: surgir .18s ease;
+}
+.submenu--direita { left: auto; right: 0; }
+.submenu a,
+.submenu button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--texto);
+}
+.submenu a:hover, .submenu button:hover { background: var(--teal-claro); }
+.submenu a[aria-current="page"] { color: var(--teal-escuro); font-weight: 700; }
+@keyframes surgir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.usuario { margin-left: auto; }
+.usuario__botao { gap: 14px; padding: 0; }
+.usuario__botao::after { color: var(--branco); }
+.usuario__avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: #d8c5bc;
+  border: 2px solid var(--branco);
+}
+.usuario__info { display: flex; flex-direction: column; align-items: center; }
+.usuario__nome {
+  color: var(--branco);
+  font-size: 17px;
+  border-bottom: 1px solid var(--texto);
+  padding: 0 24px 1px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usuario__cargo { font-size: 13px; }
