@@ -34,7 +34,6 @@ function resumoAutorizacao(autorizacao) {
   return createHash('sha256').update(autorizacao).digest();
 }
 
-// A conta é bloqueada primeiro em todas as operações, inclusive quando ainda não há código.
 async function comConta(email, operacao) {
   const conexao = await pool.getConnection();
   try {
@@ -106,7 +105,6 @@ router.post('/solicitar', limitarPorIp(12), tratarRequisicao(async (_req, res, e
     return { destinatario: usuario.email, codigo };
   });
 
-  // A resposta pública não espera o provedor, para evitar revelar contas pelo tempo de resposta.
   if (envio) void enviarCodigo(envio);
   return res.status(202).json({ mensagem: mensagemEnvio });
 }));

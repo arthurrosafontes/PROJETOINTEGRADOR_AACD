@@ -17,7 +17,6 @@ const destinoPorEtapa = new Map([
   ['cancelamento', 'voluntario']
 ]);
 
-// Aplica o mesmo destino aos avisos pendentes gravados antes da mudança.
 const condicaoDestinoPedido = `(n.evento NOT LIKE 'pedido:%' OR CASE SUBSTRING_INDEX(n.evento, ':', -1)
   ${Array.from(destinoPorEtapa, ([etapa, perfil]) => `WHEN '${etapa}' THEN n.link = '${caminhos[perfil]}'`).join('\n  ')}
   ELSE TRUE END)`;
@@ -33,8 +32,6 @@ const inserir = `INSERT INTO notificacao (id, id_usuario, evento, mensagem, link
 async function registrar(conexao, usuario, evento, mensagem, destino) {
   const email = emailConfigurado();
   const [resultado] = await conexao.execute(inserir, [randomUUID(), evento, mensagem, caminhos[destino], email, usuario, email]);
-  // Um novo convite pode enfileirar o e-mail que não chegou a ser tentado.
-  // O registro e a confirmação de exibição do pop-up são preservados.
   if (email && destino === "convite") {
     const [reenfileirado] = await conexao.execute(
       "UPDATE notificacao n JOIN preferencia_notificacao p ON p.id_usuario = n.id_usuario " +
@@ -93,7 +90,6 @@ async function enviarLote(pool, enviar = fetch) {
         } else {
           const erro = await resposta.json().catch(() => ({}));
           const mensagem = String(erro?.message || "");
-          // Use mensagens fixas. A resposta do Resend pode conter endereços de e-mail.
           let motivo = "consulte a resposta no painel do Resend";
           if (resposta.status === 403 && /only send testing emails|your own email address/i.test(mensagem)) {
             motivo = "o remetente de teste só envia para o e-mail vinculado à conta do Resend";

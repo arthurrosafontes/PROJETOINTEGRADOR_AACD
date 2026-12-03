@@ -1,4 +1,3 @@
-/* ===== 1. VARIÁVEIS E BASE ===== */
 :root {
   --teal: #1cb0b0;
   --teal-escuro: #138482;
@@ -33,12 +32,17 @@
   --amarelo: #f5cf3c;
   --amarelo-claro: #ffe680;
 
-  --fonte-titulos: "Inter", Arial, sans-serif;
-  --fonte-app: "Lato", Arial, sans-serif;
+  --fonte-titulos: "Manrope", Arial, sans-serif;
+  --fonte-subtitulos: "Manrope", Arial, sans-serif;
+  --fonte-app: "Figtree", Arial, sans-serif;
   --altura-barra: 86px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.btn, .btn-close, .card, .form-control, .form-select, .dropdown-menu, .dropdown-item, .alert, .navbar-toggler { border-radius: 0; }
+.form-check-input[type="checkbox"] { border-radius: 0; }
+.rounded-pill { border-radius: 0 !important; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
@@ -48,7 +52,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   min-height: 100vh;
-  font-family: var(--fonte-titulos);
+  font-family: var(--fonte-app);
   color: var(--texto);
   background: var(--branco);
   overflow-x: hidden;
@@ -65,9 +69,6 @@ ul[class], ol[class] { list-style: none; }
 fieldset { border: none; min-width: 0; }
 [hidden] { display: none !important; }
 
-/* Compatibilidade com o Bootstrap: o "reboot" dele adiciona margens, tamanhos de
-   título e float na legend. Aqui voltamos ao comportamento original do projeto,
-   sem impedir o uso das classes do Bootstrap (.btn, .row, .mb-3, .h1 etc.). */
 body { line-height: normal; }
 p, ul, ol, dl, dd, blockquote, figure,
 h1, h2, h3, h4, h5, h6 { margin: 0; }
@@ -79,7 +80,10 @@ label { display: inline; }
 :focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
-/* ===== 2. UTILITÁRIOS ===== */
+h1, h2 { font-family: var(--fonte-titulos); }
+h3, h4, h5, h6, .perfil h2, .cartao-item h2, .cfg-secao h2, .passo > h2, .aviso-hub h2 { font-family: var(--fonte-subtitulos); }
+.btn, .menu__botao, .menu__link, .atalhos strong, .inicio-rodape a { font-weight: 700; }
+
 .visualmente-oculto {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -94,12 +98,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   top: 8px; left: 8px;
   z-index: 1000;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--texto);
   color: var(--branco);
   font-weight: 700;
   transform: translateY(-150%);
-  transition: transform .2s;
 }
 .pular-conteudo:focus { transform: none; }
 
@@ -111,7 +114,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   font-weight: 700;
 }
 
-/* ===== 3. BARRA DE NAVEGAÇÃO ===== */
 .barra {
   position: relative;
   z-index: 20;
@@ -144,7 +146,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .usuario__botao::after {
   content: "▼";
   font-size: 11px;
-  transition: transform .2s;
 }
 .menu__botao[aria-expanded="true"]::after { transform: rotate(180deg); }
 
@@ -155,9 +156,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   min-width: 220px;
   padding: 6px 0;
   background: var(--branco);
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
-  animation: surgir .18s ease;
 }
 .submenu--direita { left: auto; right: 0; }
 .submenu a,
@@ -173,7 +173,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 }
 .submenu a:hover, .submenu button:hover { background: var(--teal-claro); }
 .submenu a[aria-current="page"] { color: var(--teal-escuro); font-weight: 700; }
-@keyframes surgir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 .usuario { margin-left: auto; }
 .usuario__botao { gap: 14px; padding: 0; }

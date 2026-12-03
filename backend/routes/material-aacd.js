@@ -9,7 +9,6 @@ const camposMaterial = `(SELECT JSON_OBJECT('modalidade',m.modalidade,'unidadeId
  'observacoes',m.observacoes,'funcionario',m.nome_funcionario,
  'recebidoEm',DATE_FORMAT(m.data_recebimento,'%Y-%m-%dT%H:%i:%sZ'))
  FROM material_pedido m WHERE m.id_pedido=pp.id_pedido) AS materialAacd`;
-// Aplicado no mesmo UPDATE que inicia a produção, evitando uma janela entre consulta e escrita.
 const condicaoInicio = `NOT EXISTS (SELECT 1 FROM material_pedido mp WHERE mp.id_pedido=pp.id_pedido AND mp.status <> 'Material recebido')`;
 function texto(v,max,obrigatorio=true) {
   if (typeof v!=='string' || v.trim().length>max || (obrigatorio&&!v.trim())) throw Error('Confira os campos obrigatórios do material.');

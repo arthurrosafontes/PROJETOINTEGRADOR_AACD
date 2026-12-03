@@ -5,8 +5,6 @@ const { PRIORIDADES } = require('../services/demandas');
 const { montarObservacoes } = require('./observacoes-demanda');
 const { mudarStatusProtese } = require('../services/status-protese');
 
-// OBJETIVO 10 — Publicar demandas no MySQL
-
 router.post(
   '/api/demandas',
   ...somenteFuncionario,
@@ -145,7 +143,6 @@ router.post(
         });
       }
 
-      // O funcionário é identificado pela sessão, não pelo navegador.
       const idFuncionario = req.usuario.id_funcionario;
 
       const [resultado] = await conexao.execute(

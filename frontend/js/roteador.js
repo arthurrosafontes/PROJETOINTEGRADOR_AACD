@@ -1,21 +1,3 @@
-/* =========================================================
-   roteador.js — transforma o index.html numa SPA
-   ---------------------------------------------------------
-   Cada tela é um <main data-rota="..."> no index.html.
-   O endereço usa "#/" (ex.: index.html#/voluntario/producao),
-   então funciona em qualquer servidor estático, sem configuração.
-
-   Atributos de cada <main>:
-     data-rota     -> uma ou mais rotas separadas por espaço
-     data-subrotas -> aceita trechos extras (ex.: /voluntario/producao/concluidas)
-     data-area     -> "publica", "voluntario", "funcionario" ou "auto"
-     data-titulo   -> texto da aba do navegador
-
-   Cada tela pode registrar em AACD.telas["id-do-main"]:
-     iniciar()                -> roda uma vez, na primeira visita
-     aoEntrar(parametros, rota) -> roda a cada visita
-     aoSair()                 -> roda quando o usuário sai da tela
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -45,7 +27,6 @@ async function verificarAutenticacao() {
   const menu = $("menu-principal");
   const botaoMenu = $("alternar-menu");
 
-  // ===== Descobre qual tela corresponde ao endereço =====
   function lerEndereco() {
     const bruto = decodeURIComponent(location.hash.replace(/^#/, ""));
     const caminho = "/" + bruto.replace(/^\/+|\/+$/g, "");
@@ -64,7 +45,6 @@ async function verificarAutenticacao() {
     return null;
   }
 
-  // ===== Barra de navegação =====
   function fecharSubmenus() {
     barra.querySelectorAll('[data-bs-toggle="dropdown"]').forEach(botao => {
       bootstrap.Dropdown.getInstance(botao)?.hide();
@@ -89,7 +69,6 @@ async function verificarAutenticacao() {
     $("usuario-nome").textContent = usuario && usuario.nome ? usuario.nome : "Usuário";
     $("usuario-cargo").textContent = area === "funcionario" ? "Funcionário" : "Voluntário";
 
-    // Marca o link da página atual (as páginas "em construção" não são marcadas)
     barra.querySelectorAll("a[href^='#/']").forEach(link => {
       const destino = link.getAttribute("href").slice(1);
       const atual = !destino.endsWith("/em-construcao") && destino !== `/${area}`
@@ -103,7 +82,6 @@ async function verificarAutenticacao() {
   }
 
   function prepararBarra() {
-    // Bootstrap gerencia foco, Escape, clique fora e o estado expandido.
     const atualizarRotuloMenu = () => {
       botaoMenu.querySelector(".visualmente-oculto").textContent = menu.classList.contains("show")
         ? "Fechar menu principal" : "Abrir menu principal";
@@ -112,7 +90,6 @@ async function verificarAutenticacao() {
     menu.addEventListener("hidden.bs.collapse", atualizarRotuloMenu);
   }
 
-  // ===== Troca de tela =====
   async function navegar() {
     const caminho = lerEndereco();
     const encontrada = encontrarTela(caminho) || { tela: $("tela-nao-encontrada"), rota: "/404", parametros: [] };
@@ -190,10 +167,8 @@ if (!paginaPublica) {
       const anterior = AACD.telas[telaAtual.id];
       if (anterior && anterior.aoSair) anterior.aoSair();
     }
-    // Esconde todas as outras (inclusive a tela inicial, que vem visível no HTML)
     telas.forEach(t => { if (t !== tela) t.hidden = true; });
 
-    // Área da tela ("auto" = descobre pelo começo do endereço)
     let area = tela.dataset.area;
     if (area === "auto") area = caminho.startsWith("/funcionario") ? "funcionario" : "voluntario";
     document.body.dataset.area = area;
@@ -205,7 +180,6 @@ if (!paginaPublica) {
     telaAtual = tela;
     document.title = `${tela.dataset.titulo} — ${NOME_SISTEMA}`;
 
-    // Inicializa a tela na primeira visita e avisa a cada entrada
     const controlador = AACD.telas[tela.id];
     if (controlador) {
       if (!iniciadas.has(tela.id) && controlador.iniciar) {
@@ -215,7 +189,6 @@ if (!paginaPublica) {
       if (controlador.aoEntrar) controlador.aoEntrar(parametros, caminho);
     }
 
-    // Leva o foco ao título da nova tela (importante para leitores de tela)
     if (!primeiraNavegacao && !mesmaTela) {
       window.scrollTo(0, 0);
       const titulo = tela.querySelector("h1");
@@ -224,7 +197,6 @@ if (!paginaPublica) {
     primeiraNavegacao = false;
   }
 
-  // "Pular para o conteúdo" leva o foco ao título da tela visível
   $("pular-conteudo").addEventListener("click", (e) => {
     e.preventDefault();
     const titulo = telaAtual && telaAtual.querySelector("h1");

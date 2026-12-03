@@ -1,6 +1,3 @@
-/* =========================================================
-   telas/pedidos-disponiveis.js — voluntário escolhe um pedido
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -70,7 +67,6 @@
     el.vazio.hidden = itens.length > 0;
   }
 
-  // Modal criado por JavaScript: não exige alterações no index.html.
   function obterDialogo() {
     let dialogo = document.getElementById("pd-dialogo-impressora");
     if (dialogo) return dialogo;
@@ -134,7 +130,6 @@
     }
 
     const dialogo = obterDialogo();
-    // Limpa a resposta anterior sempre que o formulário abrir
     dialogo.querySelector("#pd-form-impressora").reset();
     AACD.material.limparEscolha(dialogo.querySelector("form"));
     const seletor = dialogo.querySelector("#pd-dialogo-select");

@@ -57,7 +57,6 @@ AACD.material = (() => {
       const versao = ++estado.versao, seletor = form.elements.materialUnidade, aviso = form.querySelector('[data-material-aviso]');
       seletor.replaceChildren(new Option('Selecione a unidade', ''));
       aviso.textContent = 'Calculando os trajetos a partir da impressora…';
-      // As opções manuais continuam disponíveis se o serviço de rotas falhar.
       try {
         const unidades = await AACD.api.unidadesRetirada();
         if (versao !== estado.versao) return;

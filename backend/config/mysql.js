@@ -4,8 +4,6 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
-// Certificado CA do Aiven (baixe em Aiven > seu serviço MySQL > "CA certificate")
-// e salve como certs/ca.pem na raiz do projeto. A pasta certs/ não vai para o Git.
 const caPath = path.resolve(__dirname, '..', '..', 'certs', 'ca.pem');
 if (!fs.existsSync(caPath)) {
     throw new Error(

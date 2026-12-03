@@ -52,12 +52,9 @@ function formatarPedido(p, nomesImpressoras) {
     necessitaSuporte: Boolean(p.necessitaSuporte),
     orientacoes: p.orientacoes || '',
 
-    // Indica a disponibilidade, sem expor o caminho físico
     possuiArquivo3d: Boolean(p.arquivo3d)
   };
 }
-
-// OBJETIVO 15 — Listar pedidos aceitos pelo voluntário
 
 router.get('/api/pedidos', ...somenteVoluntario, async (req, res) => {
   try {
@@ -147,8 +144,6 @@ router.get('/api/pedidos', ...somenteVoluntario, async (req, res) => {
   }
 });
 
-// OBJETIVO 16 — Download protegido do arquivo 3D
-
 router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res, next) => {
   const idPedido = Number(req.params.id);
 
@@ -184,7 +179,6 @@ router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res,
       });
     }
 
-    // Impede o acesso a caminhos externos à pasta de próteses.
     const nomeArquivo = path.basename(arquivo);
 
     if (
@@ -216,8 +210,6 @@ router.get('/api/pedidos/:id/arquivo-3d', ...somenteVoluntario, async (req, res,
     });
   }
 });
-
-// OBJETIVO 17 — Iniciar produção do pedido
 
 router.patch('/api/pedidos/:id/iniciar', ...somenteVoluntario, async (req, res) => {
   const idPedido = Number(req.params.id);

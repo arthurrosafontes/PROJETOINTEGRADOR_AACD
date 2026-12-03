@@ -7,17 +7,10 @@ const { exigirAutenticacao, exigirPerfil } = require('../../../backend/middlewar
 const router = express.Router();
 const somenteVoluntario = [exigirAutenticacao, exigirPerfil('voluntario')];
 
-// Status que o voluntário pode escolher na tela de status da produção.
-// São os mesmos valores da coluna demanda.status.
 const STATUS_PERMITIDOS = ['Aberta', 'Em produção', 'Aguardando validação', 'Concluída', 'Cancelada'];
 
-// Depois de concluída ou cancelada, a demanda não muda mais por aqui.
-// (Se quiser permitir desfazer, é só esvaziar esta lista.)
 const STATUS_FINAIS = ['Concluída', 'Cancelada'];
 
-// Status que "soltam" o pedido do voluntário: o pedido_producao dele passa a
-// 'Cancelado'. Assim a demanda volta a aceitar um novo voluntário (a rota de aceite
-// só bloqueia quando existe pedido_producao diferente de 'Cancelado').
 const STATUS_QUE_ENCERRAM_PEDIDO = ['Aberta', 'Cancelada'];
 
 function lerId(req, res) {
@@ -29,13 +22,11 @@ function lerId(req, res) {
   return id;
 }
 
-// A rota de publicação guarda "Paciente: fulano" dentro de demanda.observacoes
 function lerPaciente(observacoes) {
   const linha = String(observacoes || '').split('\n').find(l => l.startsWith('Paciente:'));
   return linha ? linha.slice('Paciente:'.length).trim() : '';
 }
 
-// Lista os pedidos que o voluntário logado aceitou (alimenta a tela de produção)
 router.get('/', ...somenteVoluntario, async (req, res) => {
   try {
     const [linhas] = await pool.execute(
@@ -76,8 +67,6 @@ router.get('/', ...somenteVoluntario, async (req, res) => {
   }
 });
 
-// Altera o status de um pedido que o voluntário aceitou.
-// Body: { "status": "Em produção" }
 router.patch('/:id/status', ...somenteVoluntario, async (req, res) => {
   const idPedido = lerId(req, res);
   if (idPedido === null) return;
@@ -94,8 +83,6 @@ router.patch('/:id/status', ...somenteVoluntario, async (req, res) => {
     await conexao.beginTransaction();
     transacaoIniciada = true;
 
-    // Trava o pedido e a demanda. O id_voluntario vem da sessão, nunca do navegador:
-    // se o pedido for de outro voluntário, a consulta não encontra nada.
     const [pedidos] = await conexao.execute(
       `SELECT pd.id_pedido, pd.id_demanda, d.status AS status_demanda
          FROM pedido_producao pd
@@ -133,7 +120,6 @@ router.patch('/:id/status', ...somenteVoluntario, async (req, res) => {
       [novoStatus, idDemanda]
     );
 
-    // Voltar para "Aberta" ou cancelar encerra o pedido deste voluntário
     if (STATUS_QUE_ENCERRAM_PEDIDO.includes(novoStatus)) {
       await conexao.execute(
         "UPDATE pedido_producao SET status = 'Cancelado' WHERE id_pedido = ?",

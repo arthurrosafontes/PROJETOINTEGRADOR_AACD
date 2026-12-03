@@ -4,8 +4,6 @@
   const { requisitar, API_URL } = AACD.transporteApi;
 
   Object.assign(AACD.api, {
-    // ----- Voluntário: pedidos disponíveis -----
-    // Formato: { id, peca, material, quantidade, prazo, criado, prioridade, tempo, obs }
     listarDisponiveis: () => requisitar("/disponiveis", {
       comCookie: true,
       erroPadrao: "Não foi possível carregar os pedidos."
@@ -20,8 +18,6 @@
         comCookie: true,
         erroPadrao: "Não foi possível aceitar o pedido."
       }),
-    // ----- Voluntário: pedidos aceitos e recusados -----
-    // Formato: { id, produto, categoria, status, aceito_em, material, prazo, obs }
     unidadesMaterial: id => requisitar('/pedidos/material/unidades/' + encodeURIComponent(id), { comCookie: true, erroPadrao: 'Não foi possível calcular as unidades.' }),
     unidadesRetirada: () => requisitar('/matchmaking/unidades', { comCookie: true }),
     prepararMaterial: (id, corpo) => requisitar('/pedidos/' + encodeURIComponent(id) + '/material/preparar', { metodo: 'PATCH', comCookie: true, corpo, erroPadrao: 'Não foi possível preparar o material.' }),

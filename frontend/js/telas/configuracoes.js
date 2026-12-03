@@ -1,18 +1,11 @@
-/* =========================================================
-   telas/configuracoes.js — tela de Configurações (voluntário e funcionário)
-   ---------------------------------------------------------
-   - Cada mudança é aplicada e salva na hora (sem botão "Salvar"),
-     com o aviso "Salvo ✓" logo em seguida.
-   - Sair e excluir conta pedem confirmação.
-   ========================================================= */
 "use strict";
 
 (() => {
   const { $, mostrarToast, confirmar, sessao } = AACD.util;
   const prefs = AACD.preferencias;
 
-  const VERSAO_APP = "1.0.0";                  // mesma do package.json
-  const EMAIL_SUPORTE = "suporte@aacd.org.br"; // TODO: confirmar o e-mail oficial da equipe
+  const VERSAO_APP = "1.0.0";
+  const EMAIL_SUPORTE = "suporte@aacd.org.br";
 
   let form, notificacoes, preferenciasServidor;
 
@@ -57,13 +50,12 @@
     } finally { notificacoes.disabled = false; }
   }
 
-  // ===== Formulário <-> preferências =====
   function preencher(p) {
     for (const [chave, padrao] of Object.entries(prefs.PADRAO)) {
       const campo = form.elements[chave];
       if (!campo) continue;
       if (typeof padrao === "boolean") campo.checked = p[chave];
-      else campo.value = p[chave]; // em grupos de rádio, marca a opção com esse valor
+      else campo.value = p[chave];
     }
   }
 
@@ -82,11 +74,10 @@
     else mostrarToast("Não foi possível salvar neste navegador.", true);
   }
 
-  // ===== Diálogos (ajuda, termos, privacidade, problema) =====
   function prepararDialogos() {
     document.querySelectorAll(".cfg-dialogo").forEach(dialogo => {
       dialogo.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", () => dialogo.close()));
-      dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); }); // clique fora fecha
+      dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
     });
     document.querySelectorAll("[data-abrir]").forEach(botao => {
       botao.addEventListener("click", () => {
@@ -130,7 +121,6 @@
     mostrarToast("Abrimos seu e-mail com o relato pronto para enviar.");
   }
 
-  // ===== Conta =====
   function prepararExclusao() {
     const dialogo = $("dialogo-cfg-excluir");
     const formulario = $("form-cfg-excluir");

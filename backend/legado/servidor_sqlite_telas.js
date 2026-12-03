@@ -1,7 +1,3 @@
-// =====================================================
-// BACKEND COMPLETO: servidor + API + banco de dados
-// Rode com: npm install  e depois  npm start
-// =====================================================
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
@@ -16,11 +12,6 @@ function hojeISO() {
   return hoje.toISOString().slice(0, 10);
 }
 
-// =====================================================
-// 1. BANCO DE DADOS (SQLite)
-// Cria o arquivo banco.db na primeira execução e
-// preenche as tabelas vazias com dados de exemplo.
-// =====================================================
 const db = new Database(path.join(__dirname, "banco.db"));
 
 const SCHEMA = `
@@ -216,7 +207,6 @@ if (tabelaVazia("pedidos_disponiveis")) db.exec(EXEMPLO_DISPONIVEIS);
 if (tabelaVazia("pedidos")) db.exec(EXEMPLO_PEDIDOS);
 if (tabelaVazia("producao")) db.exec(EXEMPLO_PRODUCAO);
 
-// ----- Consultas: Próteses e Demandas -----
 function listarProteses() {
   return db.prepare("SELECT * FROM proteses ORDER BY id").all();
 }
@@ -229,8 +219,6 @@ function buscarDemanda(id) {
   return db.prepare("SELECT * FROM demandas WHERE id = ?").get(id);
 }
 
-// Confere a demanda antes de salvar. Devolve a lista de erros (vazia = tudo certo).
-// A tela já valida, mas a API confere de novo porque qualquer um pode chamar a API direto.
 function validarDemanda(d) {
   const erros = [];
   const imp = d.impressao || {};
@@ -272,8 +260,6 @@ function salvarDemanda(d) {
   return buscarDemanda(resultado.lastInsertRowid);
 }
 
-// ----- Consultas: Impressoras -----
-// Junta cada impressora com os dados do voluntário dono dela
 const CONSULTA_IMPRESSORAS = `
   SELECT i.id, i.modelo, i.tecnologia, i.largura, i.profundidade, i.altura,
          i.bico, i.materiais, i.obs, i.cadastro,
@@ -295,8 +281,6 @@ function removerImpressora(id) {
   db.prepare("DELETE FROM impressoras WHERE id = ?").run(id);
 }
 
-// Confere os dados da impressora antes de salvar. Devolve a lista de erros (vazia = tudo certo).
-// A tela já valida, mas a API confere de novo porque qualquer um pode chamar a API direto.
 function validarImpressora(d) {
   const erros = [];
   const preenchido = v => v !== undefined && v !== null && String(v).trim() !== "";
@@ -328,7 +312,7 @@ function atualizarImpressora(id, d) {
     numeroOuNulo(d.largura),
     numeroOuNulo(d.profundidade),
     numeroOuNulo(d.altura),
-    d.tecnologia === "Resina" ? null : textoOuNulo(d.bico),   // resina não tem bico
+    d.tecnologia === "Resina" ? null : textoOuNulo(d.bico),
     textoOuNulo(d.materiais),
     textoOuNulo(d.obs),
     id
@@ -336,16 +320,12 @@ function atualizarImpressora(id, d) {
   return buscarImpressora(id);
 }
 
-// ----- Consultas: Voluntários -----
-// Regra de troca de status: status atual -> próximo status
 const proximoStatusVoluntario = {
-  Pendente: "Ativo",    // Aprovar
-  Ativo: "Inativo",     // Desativar
-  Inativo: "Ativo",     // Reativar
+  Pendente: "Ativo",
+  Ativo: "Inativo",
+  Inativo: "Ativo",
 };
 
-// "impressoras" é montado a partir da tabela de impressoras (ex.: "Ender 3 V2, Bambu Lab P1S"),
-// assim, se uma impressora for removida, a lista de voluntários já mostra certo.
 const CAMPOS_VOLUNTARIO = `
   id, nome, cidade, status,
   (SELECT GROUP_CONCAT(modelo, ', ') FROM impressoras i WHERE i.voluntario_id = voluntarios.id) AS impressoras,
@@ -365,7 +345,6 @@ function atualizarStatusVoluntario(id, novoStatus) {
   return buscarVoluntario(id);
 }
 
-// ----- Consultas: Pedidos Disponíveis -----
 function listarDisponiveis() {
   return db.prepare("SELECT * FROM pedidos_disponiveis WHERE aceito_em IS NULL ORDER BY criado DESC").all();
 }
@@ -380,7 +359,6 @@ function aceitarDisponivel(id, voluntarioId) {
   return buscarDisponivel(id);
 }
 
-// ----- Consultas: Pedidos Aceitos -----
 function listarPedidos() {
   return db.prepare("SELECT * FROM pedidos ORDER BY aceito_em DESC").all();
 }
@@ -394,7 +372,6 @@ function atualizarStatusPedido(id, novoStatus) {
   return buscarPedido(id);
 }
 
-// ----- Consultas: Em Produção -----
 function listarProducao() {
   // mais urgentes primeiro
   return db.prepare("SELECT * FROM producao ORDER BY entrega ASC").all();
@@ -413,17 +390,10 @@ function enviarPecaParaValidacao(id) {
   return buscarPeca(id);
 }
 
-// =====================================================
-// 2. API (rotas)
-// =====================================================
 const app = express();
-app.use(cors());          // deixa o frontend (ex.: Live Server) chamar a API
+app.use(cors());
 app.use(express.json());
 
-// ----- Cadastro de demanda -----
-//   GET   /api/proteses   -> próteses cadastradas (modelos para preencher o formulário)
-//   GET   /api/demandas   -> demandas publicadas
-//   POST  /api/demandas   -> publica uma nova demanda
 app.get("/api/proteses", (req, res) => {
   res.json(listarProteses());
 });
@@ -440,11 +410,6 @@ app.post("/api/demandas", (req, res) => {
   res.status(201).json(salvarDemanda(demanda));
 });
 
-// ----- Impressoras cadastradas -----
-//   GET    /api/impressoras      -> todas as impressoras, com o voluntário dono
-//   GET    /api/impressoras/:id  -> uma impressora
-//   PUT    /api/impressoras/:id  -> edita a impressora
-//   DELETE /api/impressoras/:id  -> remove a impressora
 app.get("/api/impressoras", (req, res) => {
   res.json(listarImpressoras());
 });
@@ -475,10 +440,6 @@ app.delete("/api/impressoras/:id", (req, res) => {
   res.json({ removida: impressora });
 });
 
-// ----- Voluntários -----
-//   GET   /api/voluntarios         -> lista todos os voluntários
-//   GET   /api/voluntarios/:id         -> um voluntário
-//   PATCH /api/voluntarios/:id/status  -> aprova, desativa ou reativa
 app.get("/api/voluntarios", (req, res) => {
   res.json(listarVoluntarios());
 });
@@ -498,9 +459,6 @@ app.patch("/api/voluntarios/:id/status", (req, res) => {
   res.json(atualizarStatusVoluntario(id, novoStatus));
 });
 
-// ----- Pedidos Disponíveis -----
-//   GET   /api/disponiveis            -> pedidos que ninguém aceitou ainda
-//   PATCH /api/disponiveis/:id/aceitar  -> marca o pedido como aceito
 app.get("/api/disponiveis", (req, res) => {
   res.json(listarDisponiveis());
 });
@@ -514,14 +472,9 @@ app.patch("/api/disponiveis/:id/aceitar", (req, res) => {
     return res.status(409).json({ erro: `O pedido #${id} já foi aceito.` });
   }
 
-  // Quando tiver login, troque o 1 pelo id do voluntário logado
   res.json(aceitarDisponivel(id, 1));
 });
 
-// ----- Pedidos Aceitos -----
-//   GET   /api/pedidos            -> lista todos os pedidos aceitos
-//   GET   /api/pedidos/:id          -> um pedido
-//   PATCH /api/pedidos/:id/aceitar  -> Pendente => Em produção
 app.get("/api/pedidos", (req, res) => {
   res.json(listarPedidos());
 });
@@ -544,10 +497,6 @@ app.patch("/api/pedidos/:id/aceitar", (req, res) => {
   res.json(atualizarStatusPedido(id, "Em produção"));
 });
 
-// ----- Em Produção -----
-//   GET   /api/producao              -> lista todas as peças
-//   GET   /api/producao/:id          -> uma peça
-//   PATCH /api/producao/:id/enviar   -> Em produção => Aguardando validação
 app.get("/api/producao", (req, res) => {
   res.json(listarProducao());
 });
@@ -570,13 +519,6 @@ app.patch("/api/producao/:id/enviar", (req, res) => {
   res.json(enviarPecaParaValidacao(id));
 });
 
-// =====================================================
-// 3. SERVIDOR
-// Também serve o frontend, por exemplo:
-// http://localhost:3000/frontend/VOLUNTARIO/PEDIDOS_DISPONIVEIS/tela_pedidos_disponiveis.html
-// http://localhost:3000/frontend/VOLUNTARIO/PEDIDOS_ACEITOS/tela_pedidos_aceitos.html
-// http://localhost:3000/frontend/VOLUNTARIO/EM_PRODUÇAO/tela_em_producao.html
-// =====================================================
 app.use(express.static(path.join(__dirname, "..")));
 
 app.listen(PORTA, () => {

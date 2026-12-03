@@ -6,7 +6,6 @@ const pool = require('../config/mysql');
 const exclusao = require('../services/exclusao-conta');
 const { verificarAcesso } = require('../services/acesso-conta');
 
-// Fotos de perfil: uploads/fotos-perfil/<id_usuario>.jpg ou .png (uma por usuário)
 const PASTA_FOTOS = exclusao.pastaPerfil;
 fs.mkdirSync(PASTA_FOTOS, { recursive: true });
 
@@ -39,7 +38,6 @@ async function login(req, res) {
       [email.trim().toLowerCase()]
     );
     const usuario = rows[0];
-    // Mensagem genérica evita revelar se o e-mail existe.
     if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
       return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
     }
@@ -74,15 +72,11 @@ function sair(req, res) {
   return res.json({ mensagem: 'Sessão encerrada.' });
 }
 
-// ===== Meu perfil =====
-
-// Foto atual do usuário (ou null se ele ainda não tiver foto)
 function caminhoFoto(idUsuario) {
   const opcoes = ['.jpg', '.png'].map(ext => path.join(PASTA_FOTOS, `${Number(idUsuario)}${ext}`));
   return opcoes.find(arquivo => fs.existsSync(arquivo)) || null;
 }
 
-// Dados da conta do usuário logado (os de voluntário ou de funcionário vêm vazios para o outro perfil)
 async function perfil(req, res) {
   try {
     const [rows] = await pool.execute(
@@ -110,8 +104,6 @@ function verFoto(req, res) {
   return res.sendFile(foto);
 }
 
-// Salva a foto enviada (req.file vem do multer). O tipo é conferido pelos
-// primeiros bytes do arquivo, e não pela extensão, que pode ser falsa.
 async function enviarFoto(req, res) {
   const bytes = req.file ? req.file.buffer : Buffer.alloc(0);
   const extensao = bytes[0] === 0xff && bytes[1] === 0xd8 ? '.jpg'

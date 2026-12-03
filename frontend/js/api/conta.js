@@ -9,7 +9,6 @@
     listarNotificacoes: () => requisitar('/notificacoes', { comCookie: true }),
     confirmarNotificacao: id => requisitar('/notificacoes/' + encodeURIComponent(id) + '/exibida', { metodo: 'PATCH', comCookie: true }),
 
-    // ----- Autenticação -----
     login: (email, senha, perfil) =>
       requisitar("/auth/login", { metodo: "POST", corpo: { email, senha, perfil }, comCookie: true, erroPadrao: "Não foi possível fazer login." }),
     solicitarCodigo: email =>
@@ -18,17 +17,14 @@
       requisitar("/auth/recuperacao-senha/validar", { metodo: "POST", corpo: { email, codigo } }),
     redefinirSenha: (email, autorizacao, senha) =>
       requisitar("/auth/recuperacao-senha/redefinir", { metodo: "POST", corpo: { email, autorizacao, senha } }),
-    // Usuário logado, lido do banco pelo servidor: { id_usuario, nome, email, perfil, ... }
     usuarioLogado: () =>
       requisitar("/auth/me", { comCookie: true, erroPadrao: "Sessão inválida." }).then(r => r.usuario),
     logout: () =>
       requisitar("/auth/logout", { metodo: "POST", comCookie: true }),
 
-    // ----- Meu perfil -----
     excluirConta: senha => requisitar("/auth/conta", { metodo: "DELETE", corpo: { senha }, comCookie: true }),
     meuPerfil: () =>
       requisitar("/auth/perfil", { comCookie: true, erroPadrao: "Não foi possível carregar o perfil." }),
-    // O "?t=" muda a cada chamada para o navegador não mostrar a foto antiga guardada
     urlFotoPerfil: () => `${API_URL}/auth/perfil/foto?t=${Date.now()}`,
     enviarFotoPerfil: (arquivo) => {
       const formulario = new FormData();
@@ -36,7 +32,6 @@
       return requisitar("/auth/perfil/foto", { metodo: "PUT", corpo: formulario, comCookie: true, erroPadrao: "Não foi possível enviar a foto." });
     },
 
-    // ----- Cadastro de voluntário -----
     cadastrarVoluntario: (dados) =>
       requisitar("/voluntarios", {
         metodo: "POST",
@@ -63,7 +58,6 @@
         }
       }),
 
-    // ----- CEP (ViaCEP, serviço externo) -----
     async buscarCep(cep) {
       const resposta = await fetch(`https://viacep.com.br/ws/${encodeURIComponent(cep)}/json/`);
       if (!resposta.ok) throw new Error("Falha na consulta do CEP.");
@@ -72,9 +66,6 @@
       return { rua: dados.logradouro || "", bairro: dados.bairro || "", cidade: dados.localidade || "", uf: dados.uf || "" };
     },
 
-    // ----- Funcionário: voluntários -----
-    // Formato: { id, nome, email, telefone, tipo, documento, razaoSocial, endereco, cep,
-    //            cidade, estado, status, impressoras, cadastro }
     listarVoluntarios: () => requisitar("/voluntarios", { comCookie: true, erroPadrao: "Não foi possível carregar os voluntários." }),
     aceitarVoluntario: (id) => requisitar(`/voluntarios/${encodeURIComponent(id)}/aceitar`, {
       metodo: "PATCH", comCookie: true,

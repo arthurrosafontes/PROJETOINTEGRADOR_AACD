@@ -4,8 +4,6 @@ const FichaImpressora = require('../models/FichaTecnicaImpressora');
 const pool = require('../config/mysql');
 const { somenteVoluntario, somenteFuncionario } = require('../middleware/autenticacao');
 
-// A impressora sempre pertence ao voluntário autenticado.
-// Não aceitar id_voluntario, _id, datas ou status enviados pelo navegador.
 const CAMPOS_EDITAVEIS = [
   'nome_da_impressora', 'marca_da_impressora', 'modelo_da_impressora',
   'tecnologia_da_impressora', 'filamentos_compativeis', 'diametro_bico_mm',
@@ -57,7 +55,6 @@ router.get('/api/impressoras', ...somenteVoluntario, async (req, res) => {
 
 const MSG_SOMENTE_DONO = 'Você precisa ser o dono do cadastro desta impressora para editá-la.';
 
-// Nome dos voluntários (MySQL) indexado pelo id_voluntario
 async function buscarVoluntariosPorId(impressoras) {
   const ids = [...new Set(impressoras.map(i => Number(i.id_voluntario)).filter(Number.isInteger))];
   if (ids.length === 0) return new Map();
@@ -152,8 +149,6 @@ router.get(
   }
 );
 
-// OBJETIVO 8 — Gestão de impressoras pelos funcionários AACD.
-// Não permite editar o proprietário, o ID, o status nem as datas de criação.
 router.put('/api/funcionario/impressoras/:id', ...somenteFuncionario, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ erro: 'ID de impressora inválido.' });
@@ -192,7 +187,6 @@ router.put('/api/funcionario/impressoras/:id', ...somenteFuncionario, async (req
     data_atualizacao: new Date()
   };
   if (tecnologia === 'FDM') atualizacoes.diametro_bico_mm = Number(bico);
-  // Ao escolher Resina, remove o bico, pois não é aplicável.
   else atualizacoes.diametro_bico_mm = null;
 
   try {

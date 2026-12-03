@@ -9,14 +9,11 @@ const { somenteFuncionario } = require('../middleware/autenticacao');
 const { PRIORIDADES } = require('../services/demandas');
 
 const router = express.Router();
-// Só demandas abertas podem ser editadas; nos outros status dá para adicionar observação
 const STATUS_EDITAVEIS = ['Aberta'];
-// Depois que a peça foi enviada para validação, a demanda não é mais cancelada por aqui
 const STATUS_CANCELAVEIS = ['Rascunho', 'Aberta', 'Aceita', 'Em produção'];
 
 const { lerObservacoes, montarObservacoes } = require('./observacoes-demanda');
 
-// DATE/DATETIME do MySQL chegam como Date; devolve "AAAA-MM-DD"
 function paraISO(valor) {
   if (!valor) return null;
   if (valor instanceof Date) {
@@ -48,7 +45,6 @@ function formatarDemanda(d) {
     tempoHoras: numeroOuNulo(d.tempo_estimado_horas),
     prioridade: d.prioridade || '',
     prazo: paraISO(d.prazo),
-    // A conclusão é registrada no pedido. As duas telas do funcionário exibem essa etapa.
     status: d.status === 'Em produção' && d.status_pedido === 'Aguardando envio'
       ? 'Aguardando envio' : d.status || '',
     conclusao: d.conclusao ?? null,
@@ -57,7 +53,6 @@ function formatarDemanda(d) {
     materialAacd: d.materialAacd ?? null,
     pedidoId: d.pedido_id ?? null,
     aceitoPor: d.aceito_por ?? null,
-    // O nome da coluna de data de cadastro varia entre as versões do banco
     cadastro: paraISO(d.data_cadastro ?? d.data_criacao ?? d.criado_em ?? d.data_publicacao ?? null),
     localEntrega: d.local_entrega || '',
     paciente: extra.paciente || '',
@@ -179,7 +174,6 @@ router.put('/:id', ...somenteFuncionario, async (req, res) => {
       return res.status(409).json({ erro: `Demandas com status "${atuais[0].status}" não podem ser editadas.` });
     }
 
-    // Mantém paciente, responsável etc. e troca só o que foi editado
     const extra = lerObservacoes(atuais[0].observacoes);
     extra.nome = nome;
     extra.observacoes = String(d.observacoes || '').trim();
@@ -204,7 +198,6 @@ router.put('/:id', ...somenteFuncionario, async (req, res) => {
   }
 });
 
-// Acrescenta uma observação com a data, sem apagar as anteriores
 router.post('/:id/observacoes', ...somenteFuncionario, async (req, res) => {
   const id = lerId(req, res);
   if (id === null) return;
@@ -246,7 +239,6 @@ router.post('/:id/observacoes', ...somenteFuncionario, async (req, res) => {
   }
 });
 
-// Cancelar preserva os registros e sincroniza demanda, pedidos e histórico.
 router.patch('/:id/cancelar', ...somenteFuncionario, async (req, res) => {
   const id = lerId(req, res);
   if (id === null) return;
@@ -266,7 +258,6 @@ router.patch('/:id/cancelar', ...somenteFuncionario, async (req, res) => {
     }
     const [pedidos] = await conexao.execute(
       'SELECT id_pedido, status FROM pedido_producao WHERE id_demanda = ? FOR UPDATE', [id]);
-    // Aguardando envio é apresentado pela consulta, embora a demanda ainda esteja Em produção.
     if (pedidos.some(p => !['Aceito', 'Em produção', 'Cancelado'].includes(p.status))) {
       await conexao.rollback();
       return res.status(409).json({ erro: 'Não é possível cancelar após a conclusão da impressão.' });

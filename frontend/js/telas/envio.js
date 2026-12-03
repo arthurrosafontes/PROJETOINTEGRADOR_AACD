@@ -12,7 +12,6 @@ AACD.envio = (() => {
   let pedido, resolver, salvando = false;
   const diaSaoPaulo = data => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(data);
   function validarData() {
-    // Não alterar min/max durante a digitação: isso reinicializa segmentos do input date.
     const data = campos.data.value;
     campos.data.setCustomValidity(data && data < campos.data.min
       ? 'A data de postagem, entrega ou retirada não pode ser anterior à conclusão da impressão.'

@@ -1,10 +1,3 @@
-/* =========================================================
-   utilitarios.js — funções compartilhadas por todas as telas
-   Cria o objeto global AACD, onde cada arquivo pendura a sua parte:
-     AACD.util   -> funções de apoio (este arquivo)
-     AACD.api    -> comunicação com o backend (api.js)
-     AACD.telas  -> comportamento de cada tela (pasta telas/)
-   ========================================================= */
 "use strict";
 
 window.AACD = window.AACD || {};
@@ -13,7 +6,6 @@ AACD.telas = AACD.telas || {};
 AACD.util = (() => {
   const $ = (id) => document.getElementById(id);
 
-  // Evita que textos vindos do banco virem HTML na tela
   function escapar(texto) {
     return String(texto ?? "")
       .replace(/&/g, "&amp;")
@@ -30,7 +22,6 @@ AACD.util = (() => {
     return `${dia}/${mes}/${ano}`;
   }
 
-  // Converte data e horário UTC para o horário de Brasília
 function formatarDataHora(utc) {
   if (!utc) return "-";
 
@@ -65,7 +56,6 @@ function formatarDataHora(utc) {
 
   const digitos = (valor) => String(valor).replace(/\D/g, "");
 
-  // ===== Aviso rápido (toast) =====
   function mostrarToast(mensagem, erro = false) {
     const toast = $("toast");
     toast.textContent = mensagem;
@@ -73,9 +63,6 @@ function formatarDataHora(utc) {
     bootstrap.Toast.getOrCreateInstance(toast, { delay: 3000 }).show();
   }
 
-  // ===== Confirmação (substitui o window.confirm) =====
-  // Uso: if (await AACD.util.confirmar("Remover?", "Remover")) { ... }
-  // Para ações que não são destrutivas: confirmar("Aceitar?", "Aceitar", false)
   function confirmar(mensagem, textoBotao = "Confirmar", perigo = true) {
     const dialogo = $("dialogo-confirmar");
     const botaoOk = $("dialogo-confirmar-ok");
@@ -90,8 +77,6 @@ function formatarDataHora(utc) {
     });
   }
 
-  // ===== Detalhes que abrem dentro de um cartão =====
-  // O botão tem aria-controls apontando para o bloco escondido.
   function alternarDetalhes(botao, textoFechado) {
     const alvo = document.getElementById(botao.getAttribute("aria-controls"));
     const abrir = alvo.hidden;
@@ -112,12 +97,10 @@ function formatarDataHora(utc) {
     botao.scrollIntoView({ block: "center" });
   }
 
-  // Monta um <dl> a partir de pares [rótulo, valor] (valores já escapados)
   function listaDescricao(pares) {
     return `<dl>${pares.map(([rotulo, valor]) => `<dt>${rotulo}</dt><dd>${valor || "-"}</dd>`).join("")}</dl>`;
   }
 
-  // Recebe linhas com valores já escapados, assim como listaDescricao.
   function tabelaEtapa(titulo, linhas, vazio) {
     const corpo = linhas.map(([rotulo, valor]) =>
       `<tr><th scope="row">${rotulo}</th><td>${valor || "—"}</td></tr>`).join("");
@@ -127,11 +110,9 @@ function formatarDataHora(utc) {
     </table></div>`;
   }
 
-  // "Aguardando validação" -> "aguardando-validacao" (para usar como classe CSS)
   const classeStatus = (status) => String(status || "").normalize("NFD")
     .replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, "-");
 
-  // ===== Armazenamento local seguro (pode falhar em aba anônima) =====
   const armazenamento = {
     ler(chave, area = localStorage) {
       try { return JSON.parse(area.getItem(chave)); } catch { return null; }
@@ -140,12 +121,10 @@ function formatarDataHora(utc) {
       try { area.setItem(chave, JSON.stringify(valor)); return true; } catch { return false; }
     },
     apagar(chave, area = localStorage) {
-      try { area.removeItem(chave); } catch { /* sem armazenamento disponível */ }
+      try { area.removeItem(chave); } catch {}
     }
   };
 
-  // ===== Sessão do usuário logado (só para exibir nome e perfil) =====
-  // A permissão de verdade é verificada no servidor pelo cookie de sessão.
   const sessao = {
     salvar(usuario) { armazenamento.gravar("aacd_usuario", usuario, sessionStorage); },
     obter() { return armazenamento.ler("aacd_usuario", sessionStorage); },
@@ -163,7 +142,6 @@ function formatarDataHora(utc) {
     }
   }
 
-  // ===== Máscaras =====
   const mascaras = {
     cep: (v) => digitos(v).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2"),
     telefone: (v) => {

@@ -1,7 +1,3 @@
-/* =========================================================
-   telas/impressoras.js — funcionário vê, edita e remove
-   as impressoras cadastradas pelos voluntários
-   ========================================================= */
 "use strict";
 
 (() => {
@@ -78,8 +74,6 @@
     el.vazio.hidden = itens.length > 0;
   }
 
-  // ===== Modal de edição =====
-  // O bico só faz sentido em impressoras FDM
   function atualizarCampoBico() {
     const ehResina = el.form.tecnologia.value === "Resina";
     el.form.bico.disabled = ehResina;
@@ -127,7 +121,6 @@
     return Number.isFinite(n) ? n : NaN;
   }
 
-  // Lê e valida o formulário. Retorna os campos ou null se algo estiver errado.
   function lerFormulario() {
     const f = el.form;
     f.querySelectorAll("[aria-invalid]").forEach(c => c.removeAttribute("aria-invalid"));
@@ -170,7 +163,6 @@
     el.salvar.textContent = "Salvando...";
     try {
       const resposta = await AACD.api.atualizarImpressora(id, campos);
-      // Se a API devolver a impressora atualizada, usa ela; senão usa o que foi enviado
       const atualizada = resposta && resposta.id ? resposta : campos;
       impressoras = impressoras.map(i => (String(i.id) === String(id) ? { ...i, ...atualizada, id: i.id } : i));
       fecharModal();
@@ -228,7 +220,7 @@
       el.form.tecnologia.addEventListener("change", atualizarCampoBico);
       el.form.addEventListener("submit", salvar);
       el.modal.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", fecharModal));
-      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); }); // clique fora fecha
+      el.modal.addEventListener("click", e => { if (e.target === el.modal) fecharModal(); });
       el.modal.addEventListener("close", () => { idEmEdicao = null; });
 
       el.lista.addEventListener("click", e => {
